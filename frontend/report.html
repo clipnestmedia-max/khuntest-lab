@@ -1096,7 +1096,7 @@
     import { fetchSharedReport, LAB_CONTACT } from "./js/shared-report.js";
     import { qrSvg } from "./core/qrcode.js";
     import { barcodeSvgVertical } from "./core/barcode.js";
-    import { getOrCreateShareForReport, regenerateShareForReport } from "./js/whatsapp-report-share.js";
+    import { getOrCreateShareForReport, createAdditionalShareForReport, rememberShareOnReport } from "./js/whatsapp-report-share.js";
 
     // Firebase auth restores the persisted session asynchronously (this can be
     // noticeably slower on mobile browsers). Firestore reads must not fire
@@ -1948,9 +1948,16 @@
       const bookingId = report.bookingId || report.booking_id || "";
       try {
         let res = await getOrCreateShareForReport({ reportId, bookingId, billNo: bill });
-        if (!res.rawToken) res = await regenerateShareForReport({ reportId, bookingId, billNo: bill });
+        // An active link exists but cannot be rebuilt on this device: add one
+        // more link rather than revoking the patient's existing WhatsApp link
+        // and every earlier printout's QR (the old regenerate-on-print did).
+        if (!res.rawToken) res = await createAdditionalShareForReport({ reportId: res.canonicalReportId || reportId, bookingId, billNo: bill });
         if (res.rawToken) {
-          return `${location.origin}/report.html?share=${encodeURIComponent(res.rawToken)}`;
+          const url = `${location.origin}/report.html?share=${encodeURIComponent(res.rawToken)}`;
+          // Store it on the report so the next open/print anywhere skips all of this.
+          await rememberShareOnReport(res.canonicalReportId || reportId, url);
+          report.verifyUrl = url;
+          return url;
         }
       } catch (err) {
         console.warn("[report] could not build a secure share link for the QR", err.message);
@@ -1983,6 +1990,24 @@
           el.removeAttribute("aria-hidden");
         });
       } catch (err) { console.warn("[report] QR render failed", err); }
+    }
+
+    // Open the print dialog as soon as the page can actually print: web fonts
+    // ready and the letterhead/watermark images decoded. Replaces a fixed
+    // 300-350 ms timer that was both dead time on a fast load and, on a slow
+    // one, could print before the logo had arrived. Capped so a stuck image
+    // can never block printing.
+    let printQueued = false;
+    async function printWhenReady(maxWaitMs = 2500) {
+      if (printQueued) return;
+      printQueued = true;
+      const imgs = Array.from(document.querySelectorAll("#app img"));
+      const ready = Promise.all([
+        document.fonts?.ready?.catch(() => {}),
+        ...imgs.map((img) => (img.complete ? Promise.resolve() : (img.decode ? img.decode().catch(() => {}) : Promise.resolve())))
+      ]);
+      await Promise.race([ready, new Promise((r) => setTimeout(r, maxWaitMs))]);
+      requestAnimationFrame(() => { printQueued = false; window.print(); });
     }
 
     async function renderReport(report, billNo) {
@@ -2159,7 +2184,7 @@
         document.getElementById("shareWhatsAppBtn")?.classList.add("hidden");
         document.getElementById("backDashboardBtn")?.classList.add("hidden");
         const params = getParams();
-        if (params.get("print") === "1") setTimeout(() => window.print(), 350);
+        if (params.get("print") === "1") printWhenReady();
         return;
       }
 
@@ -2275,7 +2300,7 @@
           return;
         }
         await renderReport(report, displayBillNo);
-        if (params.get("print") === "1") setTimeout(() => window.print(), 300);
+        if (params.get("print") === "1") printWhenReady();
       } catch (err) {
         console.error("[report] failed to load report", {
           billNo,

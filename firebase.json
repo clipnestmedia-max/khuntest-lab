@@ -14,7 +14,13 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "backend/**",
+      "scripts/**",
+      "docs/**",
+      "js/test/**",
+      "firestore.rules",
+      "**/*.md"
     ],
     "rewrites": [
       {

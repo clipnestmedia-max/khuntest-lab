@@ -12,7 +12,7 @@ import { col, docRef, withLabId } from "../tenant.js";
 import { getTest } from "./tests.js";
 import { rangeForPatient, flagResult } from "../flags.js";
 import { getBooking } from "./bookings.js";
-import { clean, toNumber, buildSearchTokens, dateKey, sortByDateDesc, sortByBestTime, pick } from "./helpers.js";
+import { clean, toNumber, buildSearchTokens, dateKey, sortByDateDesc, sortByBestTime, pick, dedupe } from "./helpers.js";
 import { logAudit, AUDIT } from "../audit.js";
 
 export const REPORT_STATUS = Object.freeze({
@@ -39,10 +39,19 @@ export { FLAGS, parseRange, flagResult, isAbnormal, isCritical };
  * ("CBC [Open Parameters]") the spec asks for in section 9 - a design the
  * KhunTest admin panel already proved out and which is carried over here.
  */
-export async function buildResultGrid(booking) {
+export async function buildResultGrid(booking, { prefetched = null } = {}) {
   const groups = [];
-  for (const bookedTest of booking.tests || []) {
-    const test = await getTest(bookedTest.testId || bookedTest.testCode).catch(() => null);
+  const booked = booking.tests || [];
+  // Test definitions are independent single-document reads: fetch them in
+  // parallel (they used to be awaited one after another), or take the ones a
+  // caller already has - same position as booking.tests. Groups are still
+  // built in booked order below, so the grid is identical.
+  const defs = Array.isArray(prefetched) && prefetched.length === booked.length
+    ? prefetched
+    : await Promise.all(booked.map((bt) => getTest(bt.testId || bt.testCode).catch(() => null)));
+  for (let i = 0; i < booked.length; i += 1) {
+    const bookedTest = booked[i];
+    const test = defs[i];
     const parameters = test?.parameters?.length
       ? test.parameters
       : [{ parameterId: "P1", name: bookedTest.name, unit: "", normalRange: "", sortOrder: 1 }];
@@ -501,8 +510,21 @@ export async function getReportByBooking(bookingId) {
 
 // No orderBy: a legacy report written without `createdAt` would be dropped from
 // the result set entirely. Read the collection and sort client-side instead.
+// The dashboard boot asked for the reports collection twice at the same moment
+// - dashboardStats() (counts) and listReports() (the pending table) - so every
+// login downloaded every report document two times. Concurrent callers needing
+// no more than REPORTS_BOOT_LIMIT rows now share one Firestore round trip, the
+// same pattern fetchBookingsSnapshot() uses; a caller that needs more (bulk
+// release, search) still gets its own bigger query.
+const REPORTS_BOOT_LIMIT = 2000;
+
+export async function fetchReportsSnapshot(need) {
+  if (need > REPORTS_BOOT_LIMIT) return getDocs(query(col("reports"), limit(need)));
+  return dedupe("reports:snapshot", () => getDocs(query(col("reports"), limit(REPORTS_BOOT_LIMIT))));
+}
+
 export async function listReports({ status = "", max = 300 } = {}) {
-  const snap = await getDocs(query(col("reports"), limit(Math.max(max * 4, 1000))));
+  const snap = await fetchReportsSnapshot(Math.max(max * 4, 1000));
   let rows = snap.docs.map((d) => normalizeReport(d.id, d.data()));
   if (status) rows = rows.filter((r) => r.reportStatus === status);
   return sortByBestTime(rows).slice(0, max);

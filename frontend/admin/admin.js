@@ -14,6 +14,7 @@ import * as Staff from "../core/data/staff.js";
 import * as Analytics from "../core/data/analytics.js";
 import { formatDate, formatDateTime, rupees, dateKey } from "../core/data/helpers.js";
 import { col } from "../core/tenant.js";
+import { markBootIdle } from "../core/boot-idle.js";
 import { getDocs, getDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { docRef } from "../core/tenant.js";
 import { sendBookingConfirmation, sendBill, sendPaymentReminder } from "../core/whatsapp.js";
@@ -129,6 +130,20 @@ function refreshActive(force = false) {
 
 async function loadTab(tab) {
   try {
+    // `return await`: without the await the finally below ran before the tab
+    // had finished rendering.
+    return await renderTab(tab);
+  } catch (error) {
+    reportError(error, `Could not load ${TAB_TITLES[tab] || tab}.`);
+  } finally {
+    // First screen is on the page: let the other screens start their warm-up
+    // reads now (core/boot-idle.js). No-op after the first call.
+    markBootIdle();
+  }
+}
+
+function renderTab(tab) {
+  {
     switch (tab) {
       case "dashboard": return renderDashboard();
       // Re-read the bookings each time, so one created moments ago is here.
@@ -148,8 +163,6 @@ async function loadTab(tab) {
       case "audit": return renderAudit();
       default: return undefined;
     }
-  } catch (error) {
-    reportError(error, `Could not load ${TAB_TITLES[tab] || tab}.`);
   }
 }
 
@@ -1003,16 +1016,32 @@ $("#globalSearch").addEventListener("input", (e) => globalSearch(e.target.value.
 
 // ---------- delegated actions ----------
 
+// A double-click on Print used to run the whole open-report pipeline twice
+// (two tabs, two sets of reads, possibly two share links). Ignore repeat
+// clicks for the same action until the first one has finished.
+const actionsInFlight = new Set();
+async function once(key, button, fn) {
+  if (actionsInFlight.has(key)) return undefined;
+  actionsInFlight.add(key);
+  button?.setAttribute("aria-busy", "true");
+  try { return await fn(); } finally {
+    actionsInFlight.delete(key);
+    button?.removeAttribute("aria-busy");
+  }
+}
+
 document.addEventListener("click", async (event) => {
   const t = event.target;
   const open = t.closest("[data-open-report]");
   if (open) { tabs.show("reportEntry"); return openReportFor(open.dataset.openReport); }
 
   const print = t.closest("[data-print-report]");
-  if (print) return openReportFor(print.dataset.printReport, { print: true });
+  if (print) return once(`print:${print.dataset.printReport}`, print,
+    () => openReportFor(print.dataset.printReport, { print: true }));
 
   const share = t.closest("[data-share-report]");
-  if (share) return openReportFor(share.dataset.shareReport, { share: true });
+  if (share) return once(`share:${share.dataset.shareReport}`, share,
+    () => openReportFor(share.dataset.shareReport, { share: true }));
 
   const collect = t.closest("[data-collect]");
   if (collect) return openCollectDialog(collect.dataset.collect);

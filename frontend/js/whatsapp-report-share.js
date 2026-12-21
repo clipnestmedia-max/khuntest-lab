@@ -247,12 +247,53 @@ export async function getOrCreateShareForReport({ reportId, bookingId, billNo })
     );
   }
   const canonicalReportId = reportSnap.id;
+  // The link saved on the report itself (verifyUrl, written at approval or by
+  // rememberShareOnReport) works on every device - prefer it while it is
+  // still active, so a second computer does not need its own new link.
+  const storedToken = shareTokenFromUrl(reportSnap.data()?.verifyUrl);
+  if (storedToken) {
+    const storedHash = await hashTokenHex(storedToken);
+    const storedShare = await getDoc(doc(db, SHARE_COLLECTION, storedHash)).catch(() => null);
+    const s = storedShare?.exists() ? storedShare.data() : null;
+    if (s && s.enabled !== false && s.revoked !== true && s.reportId === canonicalReportId) {
+      cacheToken(canonicalReportId, storedHash, storedToken);
+      return { shareId: storedHash, rawToken: storedToken, reused: true, share: s, canonicalReportId };
+    }
+  }
   const existing = await findActiveShare(canonicalReportId);
   if (existing) {
     const rawToken = cachedTokenFor(canonicalReportId, existing.id);
-    return { shareId: existing.id, rawToken, reused: true, share: existing.data() };
+    return { shareId: existing.id, rawToken, reused: true, share: existing.data(), canonicalReportId };
   }
   return createShare({ reportId: canonicalReportId, bookingId, billNo });
+}
+
+function shareTokenFromUrl(url) {
+  const m = /[?&](?:share|t)=([0-9a-f]{64})(?:&|$)/i.exec(String(url || ""));
+  return m ? m[1] : "";
+}
+
+/**
+ * A further active link for a report whose existing link cannot be rebuilt on
+ * this device. Unlike regenerateShareForReport() it revokes nothing, so the
+ * link already sent to the patient on WhatsApp and the QR on earlier printouts
+ * keep working. Revocation stays an explicit admin action.
+ */
+export async function createAdditionalShareForReport({ reportId, bookingId, billNo }) {
+  return createShare({ reportId, bookingId, billNo });
+}
+
+/**
+ * Save the link on the report document so every later open or print - on any
+ * device - reuses it with no share reads or writes. Only an admin can update a
+ * report (firestore.rules); for anyone else this is a silent no-op.
+ * updatedAt is deliberately NOT touched: report.html falls back to updatedAt
+ * for the printed "Reported Date" on older reports, and storing a link must
+ * never change what a report says.
+ */
+export async function rememberShareOnReport(reportId, url) {
+  if (!reportId || !url) return;
+  await updateDoc(doc(db, "reports", reportId), { verifyUrl: url }).catch(() => {});
 }
 
 export async function getShareStatus(reportId) {

@@ -178,10 +178,9 @@
         localStorage.setItem("auth_token", cred.user.uid);
 
         showMessage("Login successful. Redirecting...", "success");
-
-        setTimeout(function() {
-          window.location.href = "admin-dashboard.html";
-        }, 700);
+        // Go straight to the dashboard: the old fixed 700 ms pause before the
+        // redirect added dead time to every admin login.
+        window.location.replace("admin-dashboard.html");
       } catch (err) {
         console.info("[Admin login] Firestore/Auth error code:", err?.code || err?.message || "unknown");
         await signOut(auth).catch(() => {});

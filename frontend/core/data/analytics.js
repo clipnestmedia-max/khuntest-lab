@@ -9,6 +9,7 @@ import { getDocs, query, where, orderBy, limit } from "https://www.gstatic.com/f
 import { col } from "../tenant.js";
 import { snapshotRows, toNumber, dateKey, bestTime, cached, CACHE_TTL } from "./helpers.js";
 import { fetchBookingsSnapshot } from "./bookings.js";
+import { fetchReportsSnapshot } from "./reports.js";
 
 function inRange(row, from, to, field = "dayKey") {
   // Legacy bookings/payments have no dayKey - fall back to any date they carry.
@@ -187,10 +188,17 @@ export async function dashboardStats() {
   // Bookings go through fetchBookingsSnapshot() so this shares one Firestore
   // read with listTodayBookings()/listBookings(), which run concurrently with
   // this at dashboard boot instead of each querying the collection separately.
+  // Reports share one read with listReports() (the dashboard's pending table).
+  // Payments: only today's are used below, and the only writer of /payments
+  // (recordPayment in bookings.js) stamps every row with dayKey, so an
+  // equality query returns exactly today's rows instead of downloading up to
+  // 2000 payments. If that query fails, fall back to the old broad read.
   const [bookingSnap, reportSnap, paymentSnap] = await Promise.all([
     fetchBookingsSnapshot(2000),
-    getDocs(query(col("reports"), limit(2000))),
-    getDocs(query(col("payments"), limit(2000))).catch(() => ({ docs: [] }))
+    fetchReportsSnapshot(2000),
+    getDocs(query(col("payments"), where("dayKey", "==", today), limit(2000)))
+      .catch(() => getDocs(query(col("payments"), limit(2000))))
+      .catch(() => ({ docs: [] }))
   ]);
   const allBookings = snapshotRows(bookingSnap);
   const reports = (reportSnap.docs || []).map((d) => ({ id: d.id, ...d.data() }))
