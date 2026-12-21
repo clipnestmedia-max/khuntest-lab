@@ -41,9 +41,12 @@ service cloud.firestore {
     }
 
     function sameEmail(email) {
+      // The address the person signs in with, from Firebase Authentication.
+      // Not the email in their profile: patients can edit their own profile.
       return userProfileExists()
         && isActiveUser()
-        && userDoc().data.email == email;
+        && request.auth.token.get('email', '') != ''
+        && request.auth.token.email == email;
     }
 
     function patientOwnsReport() {
