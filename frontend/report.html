@@ -126,12 +126,12 @@
 
     .brand-block {
       position: absolute;
-      top: 11.5mm;
+      top: 10.2mm;
       left: 9mm;
       display: flex;
       align-items: center;
       gap: 4.5mm;
-      height: 22mm;
+      height: 32.5mm;
       color: #082653;
     }
 
@@ -150,6 +150,15 @@
       object-fit: contain;
       transform: scale(2.05);
       transform-origin: 50% 25%;
+    }
+
+    /* Full logo (emblem + KHUNTEST LABS + tagline), never cropped. */
+    .brand-logo-full {
+      display: block;
+      height: 32mm;
+      width: auto;
+      max-width: 88mm;
+      object-fit: contain;
     }
 
     .brand-title {
@@ -264,7 +273,7 @@
 
     .report-content {
       position: absolute;
-      top: 44mm;
+      top: 46mm;
       left: 14mm;
       right: 14mm;
       bottom: 42mm;
@@ -1681,12 +1690,7 @@
           <div class="header-slashes"></div>
           <div class="header-corner-lines"></div>
           <div class="brand-block">
-            <span class="brand-mark"><img src="assets/khuntest-logo.png" alt="KHUNTEST LABS"></span>
-            <div>
-              <div class="brand-title"><span class="red">KHUN</span>TEST</div>
-              <div class="brand-lab">LABS</div>
-              <div class="tagline">ACCURATE &bull; RELIABLE &bull; TRUSTED</div>
-            </div>
+            <img class="brand-logo-full" src="assets/khuntest-logo-full.png" alt="KHUNTEST LABS - Accurate, Reliable, Trusted">
           </div>
           <div class="contact-panel">
             <div class="contact-line"><span class="contact-icon">P</span><span>Allalpatti, Darbhanga</span></div>
