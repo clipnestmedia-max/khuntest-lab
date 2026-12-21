@@ -40,10 +40,24 @@ service cloud.firestore {
         && isActiveUser();
     }
 
+    // SECURITY: email-based access must use the email Firebase Auth verified
+    // at sign-in (request.auth.token.email), never the `email` field of the
+    // user's own /users profile. A patient may update their own profile
+    // (see /users below), so trusting that field let any signed-in patient
+    // set it to someone else's address and read that person's bookings,
+    // bills and released reports.
+    function authEmail() {
+      return request.auth.token.email is string ? request.auth.token.email.lower() : "";
+    }
+
+    function isAuthEmail(email) {
+      return email is string && authEmail() != "" && email.lower() == authEmail();
+    }
+
     function sameEmail(email) {
       return userProfileExists()
         && isActiveUser()
-        && userDoc().data.email == email;
+        && isAuthEmail(email);
     }
 
     function patientOwnsReport() {
@@ -134,7 +148,7 @@ service cloud.firestore {
         )
         || (
           isPatient()
-          && request.resource.data.patientEmail == userDoc().data.email
+          && isAuthEmail(request.resource.data.patientEmail)
           && request.resource.data.patientName is string
           && request.resource.data.phone is string
         );
@@ -196,7 +210,7 @@ service cloud.firestore {
           isPatient()
           && (
             request.resource.data.patientId == request.auth.uid
-            || request.resource.data.patientEmail == userDoc().data.email
+            || isAuthEmail(request.resource.data.patientEmail)
           )
         );
       allow update: if isAdmin()
@@ -211,7 +225,7 @@ service cloud.firestore {
           isPatient()
           && (
             request.resource.data.patientId == request.auth.uid
-            || request.resource.data.patientEmail == userDoc().data.email
+            || isAuthEmail(request.resource.data.patientEmail)
           )
         );
       allow delete: if isAdmin();
@@ -226,7 +240,7 @@ service cloud.firestore {
         && request.resource.data.patientUid == request.auth.uid
         && request.resource.data.patientName is string
         && request.resource.data.phone is string
-        && request.resource.data.email == userDoc().data.email;
+        && isAuthEmail(request.resource.data.email);
       allow read: if isAdmin()
         || (isPatient() && resource.data.patientUid == request.auth.uid);
       allow update: if isAdmin()
