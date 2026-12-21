@@ -2097,7 +2097,7 @@
           <h1>${safe(titles[state] || "Unable to Load Report")}</h1>
           <p>${safe(message || "This report link cannot be used.")}</p>
           <div class="payment-pending-actions">
-            <a class="whatsapp" href="https://wa.me/${LAB_CONTACT.whatsapp}" target="_blank" rel="noopener">Contact KhunTest Lab</a>
+            <a class="whatsapp" href="https://wa.me/${LAB_CONTACT.whatsapp}" target="_blank" rel="noopener">Contact KhunTest Labs</a>
             ${state === "error" ? `<button class="secondary" type="button" onclick="loadReport()">Try Again</button>` : ""}
           </div>
         </div>
@@ -2271,7 +2271,7 @@
           showError(
             user
               ? "You do not have permission to view this report. Please make sure you are logged in with the account this report was issued to, then try again."
-              : "This report link has expired. Please contact KhunTest Lab to request a new secure link."
+              : "This report link has expired. Please contact KhunTest Labs to request a new secure link."
           );
         } else {
           showError(`Report loading failed.<br><br>${safe(err.message)}`);

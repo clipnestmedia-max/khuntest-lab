@@ -294,7 +294,7 @@ export function buildWhatsAppReportMessage({ patientName, billNo, shareUrl }) {
   return [
     `Hello ${name},`,
     "",
-    "Your KhunTest Lab report is ready.",
+    "Your KhunTest Labs report is ready.",
     "",
     "View/Download Report:",
     shareUrl,
@@ -304,7 +304,7 @@ export function buildWhatsAppReportMessage({ patientName, billNo, shareUrl }) {
     "For assistance:",
     "+91 9234277007",
     "",
-    "KhunTest Lab",
+    "KhunTest Labs",
     "Accurate • Reliable • Trusted"
   ].join("\n");
 }

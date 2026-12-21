@@ -1,4 +1,4 @@
-name: Deploy KhunTest Lab to Firebase Hosting
+name: Deploy KhunTest Labs to Firebase Hosting
 
 on:
   push:

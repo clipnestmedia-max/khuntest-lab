@@ -2,7 +2,7 @@
   "use strict";
 
   const site = {
-    name: "KhunTest Lab",
+    name: "KhunTest Labs",
     legalName: "KHUNTEST LABS",
     url: "https://khuntest.com",
     logo: "https://khuntest.com/favicon/android-chrome-512x512.png",
@@ -23,105 +23,105 @@
     ]
   };
 
-  const sharedKeywords = "KhunTest Lab, KHUNTEST LABS, blood test in Darbhanga, diagnostic lab in Darbhanga, pathology lab in Bihar, home sample collection Darbhanga, CBC test, thyroid test, liver function test, kidney function test";
+  const sharedKeywords = "KhunTest Labs, KHUNTEST LABS, blood test in Darbhanga, diagnostic lab in Darbhanga, pathology lab in Bihar, home sample collection Darbhanga, CBC test, thyroid test, liver function test, kidney function test";
 
   const pageMap = {
     "/": {
-      title: "KhunTest Lab - Blood Test, Home Collection & Diagnostic Center",
-      description: "Book blood tests online, download reports, and schedule home sample collection with KhunTest Lab in Darbhanga, Bihar.",
+      title: "KhunTest Labs - Blood Test, Home Collection & Diagnostic Center",
+      description: "Book blood tests online, download reports, and schedule home sample collection with KhunTest Labs in Darbhanga, Bihar.",
       keywords: sharedKeywords,
       type: "website",
       faq: [
-        ["Can I book a blood test online with KhunTest Lab?", "Yes. Patients can book tests online for home sample collection or a centre visit."],
-        ["Does KhunTest Lab provide home sample collection in Darbhanga?", "Yes. Home sample collection is available in Darbhanga service areas."],
+        ["Can I book a blood test online with KhunTest Labs?", "Yes. Patients can book tests online for home sample collection or a centre visit."],
+        ["Does KhunTest Labs provide home sample collection in Darbhanga?", "Yes. Home sample collection is available in Darbhanga service areas."],
         ["Can patients download reports online?", "Yes. Released reports can be viewed from the patient portal or report link."]
       ]
     },
     "/index.html": null,
     "/about.html": {
-      title: "About KhunTest Lab - Diagnostic Lab in Darbhanga",
-      description: "Learn about KhunTest Lab, a diagnostic and pathology lab in Darbhanga offering blood tests, home collection and online reports.",
-      keywords: `${sharedKeywords}, about KhunTest Lab, pathology services Darbhanga`,
+      title: "About KhunTest Labs - Diagnostic Lab in Darbhanga",
+      description: "Learn about KhunTest Labs, a diagnostic and pathology lab in Darbhanga offering blood tests, home collection and online reports.",
+      keywords: `${sharedKeywords}, about KhunTest Labs, pathology services Darbhanga`,
       type: "article"
     },
     "/contact.html": {
-      title: "Contact KhunTest Lab - Diagnostic Lab in Darbhanga",
-      description: "Contact KhunTest Lab in Allalpatti, Laheriasarai, Darbhanga for blood tests, home sample collection and report support.",
-      keywords: `${sharedKeywords}, KhunTest Lab phone number, diagnostic lab near me, Google Maps Darbhanga`,
+      title: "Contact KhunTest Labs - Diagnostic Lab in Darbhanga",
+      description: "Contact KhunTest Labs in Allalpatti, Laheriasarai, Darbhanga for blood tests, home sample collection and report support.",
+      keywords: `${sharedKeywords}, KhunTest Labs phone number, diagnostic lab near me, Google Maps Darbhanga`,
       type: "article"
     },
     "/tests.html": {
-      title: "Blood Tests in Darbhanga - KhunTest Lab Test Catalog",
-      description: "Search CBC, thyroid, liver, kidney, diabetes and wellness tests from KhunTest Lab with home collection and online booking.",
+      title: "Blood Tests in Darbhanga - KhunTest Labs Test Catalog",
+      description: "Search CBC, thyroid, liver, kidney, diabetes and wellness tests from KhunTest Labs with home collection and online booking.",
       keywords: `${sharedKeywords}, lab test list, pathology test catalog, test price Darbhanga`,
       type: "article"
     },
     "/packages.html": {
-      title: "Health Checkup Packages in Darbhanga - KhunTest Lab",
-      description: "Affordable health checkup packages from KhunTest Lab for routine screening, full body checkup and senior citizen health profiles.",
+      title: "Health Checkup Packages in Darbhanga - KhunTest Labs",
+      description: "Affordable health checkup packages from KhunTest Labs for routine screening, full body checkup and senior citizen health profiles.",
       keywords: `${sharedKeywords}, full body checkup Darbhanga, health package Bihar`,
       type: "article"
     },
     "/home-collection.html": {
-      title: "Home Sample Collection in Darbhanga - KhunTest Lab",
-      description: "Schedule doorstep sample collection in Darbhanga with KhunTest Lab and receive released reports online.",
+      title: "Home Sample Collection in Darbhanga - KhunTest Labs",
+      description: "Schedule doorstep sample collection in Darbhanga with KhunTest Labs and receive released reports online.",
       keywords: `${sharedKeywords}, home blood sample collection, doorstep lab test Darbhanga`,
       type: "article"
     },
     "/booking.html": {
-      title: "Book Blood Test Online in Darbhanga - KhunTest Lab",
-      description: "Book diagnostic tests online with KhunTest Lab for home collection or centre visit in Darbhanga.",
+      title: "Book Blood Test Online in Darbhanga - KhunTest Labs",
+      description: "Book diagnostic tests online with KhunTest Labs for home collection or centre visit in Darbhanga.",
       keywords: `${sharedKeywords}, book blood test online, online lab booking Darbhanga`,
       type: "website"
     },
     "/patient-login.html": {
-      title: "Patient Login - KhunTest Lab Report Portal",
-      description: "Secure patient portal for KhunTest Lab patients to access released reports.",
-      keywords: "KhunTest Lab patient login, report portal, diagnostic report download",
+      title: "Patient Login - KhunTest Labs Report Portal",
+      description: "Secure patient portal for KhunTest Labs patients to access released reports.",
+      keywords: "KhunTest Labs patient login, report portal, diagnostic report download",
       robots: "noindex, nofollow",
       type: "website"
     },
     "/report.html": {
-      title: "Report Download - KhunTest Lab",
-      description: "Secure KhunTest Lab report viewing page for patients with a valid report link.",
-      keywords: "KhunTest Lab report download, patient lab report",
+      title: "Report Download - KhunTest Labs",
+      description: "Secure KhunTest Labs report viewing page for patients with a valid report link.",
+      keywords: "KhunTest Labs report download, patient lab report",
       robots: "noindex, nofollow",
       type: "website"
     },
     "/bill.html": {
-      title: "Bill View - KhunTest Lab",
-      description: "Secure KhunTest Lab bill viewing page for patients with a valid bill link.",
-      keywords: "KhunTest Lab bill, patient bill",
+      title: "Bill View - KhunTest Labs",
+      description: "Secure KhunTest Labs bill viewing page for patients with a valid bill link.",
+      keywords: "KhunTest Labs bill, patient bill",
       robots: "noindex, nofollow",
       type: "website"
     },
     "/admin-login.html": {
-      title: "Admin Login - KhunTest Lab",
-      description: "Private KhunTest Lab admin login.",
+      title: "Admin Login - KhunTest Labs",
+      description: "Private KhunTest Labs admin login.",
       robots: "noindex, nofollow",
       type: "website"
     },
     "/admin-import-tests.html": {
-      title: "Import Tests - KhunTest Lab",
-      description: "Private KhunTest Lab test import page.",
+      title: "Import Tests - KhunTest Labs",
+      description: "Private KhunTest Labs test import page.",
       robots: "noindex, nofollow",
       type: "website"
     },
     "/admin-dashboard.html": {
-      title: "Admin Dashboard - KhunTest Lab",
-      description: "Private KhunTest Lab admin dashboard.",
+      title: "Admin Dashboard - KhunTest Labs",
+      description: "Private KhunTest Labs admin dashboard.",
       robots: "noindex, nofollow",
       type: "website"
     },
     "/patient-dashboard.html": {
-      title: "Patient Dashboard - KhunTest Lab",
-      description: "Private KhunTest Lab patient dashboard.",
+      title: "Patient Dashboard - KhunTest Labs",
+      description: "Private KhunTest Labs patient dashboard.",
       robots: "noindex, nofollow",
       type: "website"
     },
     "/forgot-password.html": {
-      title: "Forgot Password - KhunTest Lab",
-      description: "Private password reset support for KhunTest Lab users.",
+      title: "Forgot Password - KhunTest Labs",
+      description: "Private password reset support for KhunTest Labs users.",
       robots: "noindex, nofollow",
       type: "website"
     }
@@ -130,26 +130,26 @@
 
   const testPages = {
     "/tests/cbc-test/": {
-      title: "CBC Test in Darbhanga - Complete Blood Count | KhunTest Lab",
-      description: "Book CBC test in Darbhanga with KhunTest Lab. Includes haemoglobin, WBC, RBC, platelet count and home sample collection.",
+      title: "CBC Test in Darbhanga - Complete Blood Count | KhunTest Labs",
+      description: "Book CBC test in Darbhanga with KhunTest Labs. Includes haemoglobin, WBC, RBC, platelet count and home sample collection.",
       keywords: "CBC test Darbhanga, complete blood count, haemoglobin test, platelet count, blood test in Darbhanga",
       type: "article"
     },
     "/tests/liver-function-test/": {
-      title: "Liver Function Test in Darbhanga - LFT | KhunTest Lab",
+      title: "Liver Function Test in Darbhanga - LFT | KhunTest Labs",
       description: "Book liver function test in Darbhanga for bilirubin, SGOT, SGPT, alkaline phosphatase and protein profile.",
       keywords: "LFT test Darbhanga, liver function test, SGPT, SGOT, bilirubin test",
       type: "article"
     },
     "/tests/kidney-function-test/": {
-      title: "Kidney Function Test in Darbhanga - KFT | KhunTest Lab",
+      title: "Kidney Function Test in Darbhanga - KFT | KhunTest Labs",
       description: "Book kidney function test in Darbhanga for urea, creatinine, uric acid and electrolytes with home collection.",
       keywords: "KFT test Darbhanga, kidney function test, creatinine test, urea test",
       type: "article"
     },
     "/tests/thyroid-profile/": {
-      title: "Thyroid Profile Test in Darbhanga - T3 T4 TSH | KhunTest Lab",
-      description: "Book thyroid profile test in Darbhanga for T3, T4 and TSH with KhunTest Lab.",
+      title: "Thyroid Profile Test in Darbhanga - T3 T4 TSH | KhunTest Labs",
+      description: "Book thyroid profile test in Darbhanga for T3, T4 and TSH with KhunTest Labs.",
       keywords: "thyroid test Darbhanga, T3 T4 TSH, thyroid profile, TSH test",
       type: "article"
     }

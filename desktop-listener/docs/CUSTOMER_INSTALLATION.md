@@ -13,7 +13,7 @@ The listener starts automatically and also starts after Windows boot.
 
 ## First Login
 
-1. Enter the KhunTest Lab admin email.
+1. Enter the KhunTest Labs admin email.
 2. Enter the password.
 3. Keep Remember Me enabled on trusted lab computers.
 4. Click Login.
@@ -59,5 +59,5 @@ Test-NetConnection 10.0.0.3 -Port 5001
 If the listener is running but Remote Connections stays `0`, create an inbound firewall rule for TCP port `5001`. Do not disable Windows Firewall.
 
 ```powershell
-New-NetFirewallRule -DisplayName "KhunTest Lab Listener TCP 5001" -Direction Inbound -Protocol TCP -LocalPort 5001 -Action Allow
+New-NetFirewallRule -DisplayName "KhunTest Labs Listener TCP 5001" -Direction Inbound -Protocol TCP -LocalPort 5001 -Action Allow
 ```

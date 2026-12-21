@@ -15,7 +15,7 @@ let mainWindow;
 let tray;
 let services;
 
-app.setName("KhunTest Lab Listener");
+app.setName("KhunTest Labs Listener");
 app.setLoginItemSettings({ openAtLogin: true, path: app.getPath("exe") });
 
 function createServices() {
@@ -44,7 +44,7 @@ function createWindow() {
     height: 760,
     minWidth: 980,
     minHeight: 640,
-    title: "KhunTest Lab Listener",
+    title: "KhunTest Labs Listener",
     backgroundColor: "#f7f8fb",
     webPreferences: {
       preload: path.join(__dirname, "../preload/preload.js"),
@@ -65,7 +65,7 @@ function createWindow() {
 function createTray() {
   const icon = nativeImage.createFromPath(path.join(__dirname, "../assets/tray.png"));
   tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
-  tray.setToolTip("KhunTest Lab Listener");
+  tray.setToolTip("KhunTest Labs Listener");
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open Dashboard", click: () => mainWindow.show() },
     { type: "separator" },

@@ -74,7 +74,7 @@
       <div class="patient-card">
         <div class="portal-header">
           <img src="assets/khuntest-logo.png" alt="KHUNTEST LABS Logo">
-          <h1>Welcome to KhunTest Lab</h1>
+          <h1>Welcome to KhunTest Labs</h1>
           <p>Log in to view your bookings, payments and laboratory reports.</p>
         </div>
 
@@ -190,7 +190,7 @@
       if (text.includes("wrong-password") || text.includes("user-not-found") || text.includes("invalid-credential") || text.includes("incorrect")) {
         return "Mobile number/email or password is incorrect.";
       }
-      if (text.includes("inactive")) return "Your account needs assistance. Please contact KhunTest Lab.";
+      if (text.includes("inactive")) return "Your account needs assistance. Please contact KhunTest Labs.";
       if (text.includes("network") || text.includes("failed to fetch")) return "We could not connect to the server. Check your internet and try again.";
       if (text.includes("email-already-in-use")) return "This mobile number or email is already registered. Please log in.";
       return err?.message || "Login is temporarily unavailable. Please try again shortly.";

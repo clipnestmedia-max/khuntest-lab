@@ -54,6 +54,6 @@ export function isExplicitlyNotReleasedHint(statusHint) {
 export const MESSAGES = {
   invalid_link: "This report link is invalid.",
   revoked: "This report link is no longer active.",
-  expired: "This report link has expired. Please contact KhunTest Lab.",
+  expired: "This report link has expired. Please contact KhunTest Labs.",
   not_released: "Your report is still under review."
 };

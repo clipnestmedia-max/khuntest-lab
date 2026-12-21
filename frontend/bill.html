@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KhunTest Lab Bill</title>
+  <title>KhunTest Labs Bill</title>
   <meta name="robots" content="noindex, nofollow">
   <script src="seo.js" defer></script>
   <style>
@@ -100,7 +100,7 @@
     const safeAttendantName = (bill) => {
       const value = String(bill.labAttendantName || bill.resolvedLabAttendantName || bill.staffName || "").trim();
       const normalized = value.replace(/\s+/g, " ").toUpperCase();
-      return normalized && !looksLikeEmail(value) && !["TO BE ASSIGNED", "NOT ASSIGNED"].includes(normalized) ? normalized : "KHUNTEST LAB STAFF";
+      return normalized && !looksLikeEmail(value) && !["TO BE ASSIGNED", "NOT ASSIGNED"].includes(normalized) ? normalized : "KHUNTEST LABS STAFF";
     };
     const phone = (value) => {
       const digits = String(value || "").replace(/\D/g, "");
@@ -118,7 +118,7 @@
       document.getElementById("billRoot").innerHTML = `
         <header class="bill-head">
           <span class="logo-wrap" id="logoFallback">
-            <img class="logo" id="billLogo" src="assets/khuntest-logo.png" alt="KhunTest Lab" crossorigin="anonymous">
+            <img class="logo" id="billLogo" src="assets/khuntest-logo.png" alt="KhunTest Labs" crossorigin="anonymous">
             <span class="logo-text" hidden>KHUNTEST LABS</span>
           </span>
           <div>
@@ -164,7 +164,7 @@
         ${bill.remarks ? `<section class="box"><h2>Remarks</h2><p>${safe(bill.remarks)}</p></section>` : ""}
         <div class="signature"><div>Authorized Signature</div></div>
         <p class="book-online">You can also book a test through our website <b>www.khuntest.com</b> and get your reports on your WhatsApp &mdash; no need to visit the lab centre.</p>
-        <p class="thanks">Thank you for choosing KhunTest Lab</p>
+        <p class="thanks">Thank you for choosing KhunTest Labs</p>
       `;
       prepareBillLogo();
     }
@@ -222,7 +222,7 @@
     window.shareWhatsApp = function() {
       if (!currentBill) return;
       const link = `https://khuntest.com/bill.html?bill=${encodeURIComponent(currentBill.billNo)}&token=${encodeURIComponent(currentBill.accessToken || "")}`;
-      const message = `Hello ${normalizePatientName(currentBill.patientName) || "PATIENT"},\n\nYour KhunTest Lab bill is ready.\n\nBill No: ${currentBill.billNo}\nTotal Amount: ${rupees(currentBill.grandTotal)}\nPaid: ${rupees(currentBill.amountPaid)}\nDue: ${rupees(currentBill.balanceDue)}\n\nView/Download Bill:\n${link}\n\nThank you,\nKhunTest Lab`;
+      const message = `Hello ${normalizePatientName(currentBill.patientName) || "PATIENT"},\n\nYour KhunTest Labs bill is ready.\n\nBill No: ${currentBill.billNo}\nTotal Amount: ${rupees(currentBill.grandTotal)}\nPaid: ${rupees(currentBill.amountPaid)}\nDue: ${rupees(currentBill.balanceDue)}\n\nView/Download Bill:\n${link}\n\nThank you,\nKhunTest Labs`;
       const clean = phone(currentBill.whatsapp || currentBill.phone);
       if (!clean) return prompt("Copy bill link", link);
       window.open(`https://wa.me/${encodeURIComponent(clean)}?text=${encodeURIComponent(message)}`, "_blank");
