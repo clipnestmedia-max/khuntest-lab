@@ -201,7 +201,7 @@ async function resolveLabAttendantName(source = {}) {
     }
   }
 
-  return "KhunTest Lab Staff";
+  return "KhunTest Labs Staff";
 }
 
 function billNo() {
@@ -615,7 +615,7 @@ async function withResolvedLabAttendant(bill = {}) {
   const resolvedLabAttendantName = await resolveLabAttendantName({
     ...bill,
     ...(booking || {})
-  }).catch(() => "KhunTest Lab Staff");
+  }).catch(() => "KhunTest Labs Staff");
   return {
     ...bill,
     labAttendantName: hasAssignedAttendantName(bill.labAttendantName) ? safeStaffName(bill.labAttendantName) : safeStaffName(booking?.labAttendantName, bill.labAttendantName),
@@ -811,7 +811,7 @@ export async function resetPatientPasswordByIdentifier(identifier) {
   const normalized = normalizeLoginIdentifier(identifier);
   const email = normalized.includes("@") ? cleanEmail(normalized) : await resolvePatientLoginEmail(normalized);
   if (!email || email.endsWith("@patients.khuntest.local")) {
-    throw new Error("Please contact KhunTest Lab to reset this password.");
+    throw new Error("Please contact KhunTest Labs to reset this password.");
   }
   await sendPasswordResetEmail(auth, email);
 }

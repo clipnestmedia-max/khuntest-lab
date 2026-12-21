@@ -100,7 +100,7 @@
             <button class="btn btn-outline btn-small" type="button" id="bookingGoRegisterBtn">Create New Account</button>
           </form>
           <form id="bookingRegisterForm" class="booking-auth-box hidden">
-            <h3>New to KhunTest Lab?</h3>
+            <h3>New to KhunTest Labs?</h3>
             <div id="bookingRegisterError" class="booking-error hidden"></div>
             <label for="bookingRegName">Full Name</label><input id="bookingRegName" autocomplete="name">
             <label for="bookingRegPhone">10-digit Mobile Number</label><input id="bookingRegPhone" inputmode="tel" autocomplete="tel">
@@ -359,7 +359,7 @@
       if (text.includes("incorrect") || text.includes("wrong-password") || text.includes("invalid-credential")) return "Mobile number/email or password is incorrect.";
       if (text.includes("already")) return "An account already exists with these details. Please log in.";
       if (text.includes("network")) return "We could not connect to the server. Check your internet and try again.";
-      if (text.includes("profile")) return "We could not find your patient profile. Please contact KhunTest Lab.";
+      if (text.includes("profile")) return "We could not find your patient profile. Please contact KhunTest Labs.";
       return "We could not complete this request. Please try again.";
     }
 
@@ -652,7 +652,7 @@
     window.shareLastBookingBillWhatsApp = async function() {
       const bill = await ensureLastBill(false);
       const link = `https://khuntest.com/${billLink(bill)}`;
-      const message = `Hello ${normalizePatientName(bill.patientName) || "PATIENT"},\n\nYour KhunTest Lab bill is ready.\n\nBill No: ${bill.billNo}\nTotal Amount: ${rupees(bill.grandTotal)}\nPaid: ${rupees(bill.amountPaid)}\nDue: ${rupees(bill.balanceDue)}\n\nView/Download Bill:\n${link}\n\nThank you,\nKhunTest Lab`;
+      const message = `Hello ${normalizePatientName(bill.patientName) || "PATIENT"},\n\nYour KhunTest Labs bill is ready.\n\nBill No: ${bill.billNo}\nTotal Amount: ${rupees(bill.grandTotal)}\nPaid: ${rupees(bill.amountPaid)}\nDue: ${rupees(bill.balanceDue)}\n\nView/Download Bill:\n${link}\n\nThank you,\nKhunTest Labs`;
       const phone = normalizePhone(bill.whatsapp || bill.phone);
       if (!phone) return prompt("Copy bill link", link);
       window.open(`https://wa.me/${encodeURIComponent(phone)}?text=${encodeURIComponent(message)}`, "_blank");

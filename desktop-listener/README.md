@@ -1,15 +1,15 @@
-# KhunTest Lab Listener
+# KhunTest Labs Listener
 
-Professional Windows desktop listener for importing CBC analyzer results into KhunTest Lab Firestore.
+Professional Windows desktop listener for importing CBC analyzer results into KhunTest Labs Firestore.
 
 ## Architecture
 
 ```text
 Mindray BC5000
   -> HL7 / ASTM over LAN
-  -> KhunTest Lab Listener for Windows
+  -> KhunTest Labs Listener for Windows
   -> Firebase Firestore machineResults
-  -> KhunTest Lab Admin Dashboard
+  -> KhunTest Labs Admin Dashboard
   -> Draft report review and release
 ```
 
@@ -79,7 +79,7 @@ Windows may show SmartScreen warnings until production builds are code-signed. P
 
 1. Download `KhunTestLab-Listener-Setup.exe`.
 2. Install with the wizard.
-3. Open KhunTest Lab Listener.
+3. Open KhunTest Labs Listener.
 4. Login with an active Firebase admin account.
 5. Select or add the analyzer.
 6. Enter listener host/port and analyzer IP.

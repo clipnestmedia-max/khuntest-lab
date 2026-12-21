@@ -1,4 +1,4 @@
-name: Release KhunTest Lab Listener
+name: Release KhunTest Labs Listener
 
 on:
   workflow_dispatch:
@@ -93,14 +93,14 @@ jobs:
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: KhunTest Lab Listener ${{ steps.meta.outputs.version }}
+          name: KhunTest Labs Listener ${{ steps.meta.outputs.version }}
           body: |
-            KhunTest Lab Listener ${{ steps.meta.outputs.version }}
+            KhunTest Labs Listener ${{ steps.meta.outputs.version }}
 
             SHA-256:
             `${{ steps.meta.outputs.sha256 }}`
 
-            Close the running KhunTest Lab Listener before installing this update.
+            Close the running KhunTest Labs Listener before installing this update.
           files: desktop-listener/dist/KhunTestLab-Listener-Setup.exe
           draft: false
           prerelease: ${{ github.event.inputs.prerelease || false }}

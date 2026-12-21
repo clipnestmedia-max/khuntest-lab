@@ -144,7 +144,7 @@ export async function fetchCurrentPatient() {
       await setDoc(doc(db, "patients", user.uid), { ...profile, uid: user.uid, authUid: user.uid, role: "patient", updatedAt: serverTimestamp() }, { merge: true });
     }
   }
-  if (!profile) throw new Error("We could not find your patient profile. Please contact KhunTest Lab.");
+  if (!profile) throw new Error("We could not find your patient profile. Please contact KhunTest Labs.");
 
   const token = await user.getIdToken();
   return savePatientSession(token, { ...profile, uid: user.uid, email: profile.email || user.email || "" });

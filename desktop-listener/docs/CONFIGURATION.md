@@ -2,7 +2,7 @@
 
 ## Firebase
 
-Default project values are prefilled from the existing KhunTest Lab Firebase web app:
+Default project values are prefilled from the existing KhunTest Labs Firebase web app:
 
 - Project ID: `khuntest-lab-e5966`
 - Auth domain: `khuntest-lab-e5966.firebaseapp.com`

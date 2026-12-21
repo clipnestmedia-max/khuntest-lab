@@ -1,9 +1,9 @@
 {
   "name": "khuntest-lab-listener",
   "version": "1.0.5",
-  "description": "Professional Windows desktop LIS listener for KhunTest Lab analyzers.",
+  "description": "Professional Windows desktop LIS listener for KhunTest Labs analyzers.",
   "main": "src/main/main.js",
-  "author": "KhunTest Lab",
+  "author": "KhunTest Labs",
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -32,7 +32,7 @@
   },
   "build": {
     "appId": "com.khuntest.lab.listener",
-    "productName": "KhunTest Lab Listener",
+    "productName": "KhunTest Labs Listener",
     "artifactName": "KhunTestLab-Listener-Setup.${ext}",
     "directories": {
       "output": "dist"
@@ -58,7 +58,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "KhunTest Lab Listener",
+      "shortcutName": "KhunTest Labs Listener",
       "runAfterFinish": true
     },
     "publish": [
