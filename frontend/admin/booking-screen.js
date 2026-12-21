@@ -4,6 +4,7 @@
 // memory, keyboard-first (type -> Enter adds the top match), and the phone
 // field auto-fills a returning patient so a repeat visit is three keystrokes.
 import * as Tests from "../core/data/tests.js";
+import { afterBoot } from "../core/boot-idle.js";
 import * as Bookings from "../core/data/bookings.js";
 import * as Patients from "../core/data/patients.js";
 import { getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -19,8 +20,10 @@ let paymentSettings = { homeCollectionCharge: 0 };
 
 export function initBookingScreen(context) {
   ctx = context;
-  loadCatalogue();
-  loadPaymentSettings();
+  // The test catalogue (677 shipped tests + the Firestore overlay) and payment
+  // settings are only needed on New Booking; load them once the first screen
+  // is usable instead of racing the dashboard's reads.
+  afterBoot(() => { loadCatalogue(); loadPaymentSettings(); });
 
   $("#testSearch").addEventListener("input", debounce(renderSuggestions, 120));
   $("#testSearch").addEventListener("keydown", (event) => {

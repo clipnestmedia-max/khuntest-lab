@@ -6,6 +6,7 @@
 // KhunTest admin panel's proven interaction, rebuilt on the tenant-aware data
 // layer with live abnormal-value flagging added.
 import * as Reports from "../core/data/reports.js";
+import { afterBoot } from "../core/boot-idle.js";
 import * as Bookings from "../core/data/bookings.js";
 import * as Tests from "../core/data/tests.js";
 import {
@@ -59,9 +60,16 @@ function dbg(tag, payload) {
 
 export function initReportEntry(context) {
   ctx = context;
-  loadReportSettings();
-  loadMedicalConfig().then((c) => { medicalConfig = c; }).catch(() => { /* shipped defaults */ });
-  loadCultureMasters().catch(() => { /* Culture & Sensitivity masters load on demand if this fails */ });
+  // Warm-up reads for this screen wait until the dashboard is usable (see
+  // core/boot-idle.js). openReportFor() loads the medical config and culture
+  // masters itself when a report is opened, so nothing depends on these
+  // having finished. refreshBookingList() stays immediate: it shares the
+  // dashboard's in-flight bookings read instead of issuing its own.
+  afterBoot(() => {
+    ensureReportSettings();
+    loadMedicalConfig().then((c) => { medicalConfig = c; }).catch(() => { /* shipped defaults */ });
+    loadCultureMasters().catch(() => { /* Culture & Sensitivity masters load on demand if this fails */ });
+  });
   refreshBookingList();
 
   const cultureContainer = $("#cultureResultsContainer");
@@ -129,6 +137,15 @@ export function initReportEntry(context) {
     const inputs = Array.from(document.querySelectorAll('[data-result-input]:not([disabled])'));
     inputs[inputs.indexOf(input) + 1]?.focus();
   });
+}
+
+// One shared load: boot warm-up and openReportFor() both await the same promise,
+// so the signatories the release checks rely on are always in place before a
+// report is analysed - even when it is opened in the first second after login.
+let reportSettingsLoad = null;
+function ensureReportSettings() {
+  if (!reportSettingsLoad) reportSettingsLoad = loadReportSettings();
+  return reportSettingsLoad;
 }
 
 async function loadReportSettings() {
@@ -256,13 +273,25 @@ export async function openReportFor(id, { print = false, share = false } = {}) {
     // collection scan (plus a background re-fetch every time) instead of a
     // couple of single-document reads.
     const bookedTests = resolvedBooking.tests || [];
-    const lookups = await Promise.all(bookedTests.map((bt) => Tests.getTest(bt.testId || bt.testCode).catch(() => null)));
+    const [lookups] = await Promise.all([
+      Promise.all(bookedTests.map((bt) => Tests.getTest(bt.testId || bt.testCode).catch(() => null))),
+      ensureReportSettings()
+    ]);
     const cultureTests = bookedTests.filter((bt, i) => isCultureTest(lookups[i]));
+    const keep = bookedTests.map((bt, i) => !(cultureTests.length && isCultureTest(lookups[i])));
     const gridBooking = cultureTests.length
-      ? { ...resolvedBooking, tests: bookedTests.filter((bt, i) => !isCultureTest(lookups[i])) }
+      ? { ...resolvedBooking, tests: bookedTests.filter((bt, i) => keep[i]) }
       : resolvedBooking;
+    // The C&S masters were a boot-time warm-up only; make sure they are in
+    // memory before the culture section renders (cached after the first load).
+    if (cultureTests.length) await loadCultureMasters().catch(() => {});
 
-    const blankGrid = await Reports.buildResultGrid(gridBooking);
+    // Reuse the test definitions just fetched instead of reading every booked
+    // test from Firestore a second time (buildResultGrid used to re-fetch each
+    // one, sequentially).
+    const blankGrid = await Reports.buildResultGrid(gridBooking, {
+      prefetched: lookups.filter((t, i) => keep[i])
+    });
     // Overlay every saved value onto the fresh catalogue grid. A row is matched
     // by its stable parameterId first, then by a normalised name — never lost
     // because the catalogue was renumbered. This is the ONLY place saved
@@ -331,7 +360,7 @@ export async function openReportFor(id, { print = false, share = false } = {}) {
     renderMedicalPanels();
     $("#reportEntryFoot").classList.remove("hidden");
 
-    if (print) preview();
+    if (print) await preview();
     if (share) shareOnWhatsApp();
   } catch (error) {
     reportError(error, "Could not open that report.");

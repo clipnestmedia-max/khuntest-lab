@@ -3,6 +3,7 @@
 // Everything a laboratory can change about how the product looks and behaves
 // lives here, and nothing here requires a code change or a redeploy.
 import { doc, getDoc, setDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { afterBoot } from "../core/boot-idle.js";
 import { db } from "../core/firebase-config.js";
 import { settingsDoc, labDoc, col, getLabId, withLabId } from "../core/tenant.js";
 import { loadBranding, applyBranding, clearBrandingCache } from "../core/branding.js";
@@ -30,9 +31,8 @@ export function initSettingsScreens(context) {
   setupImagePickers();
   renderTemplateChooser();
   setupTemplateTools();
-  renderSignatories();
-  hydrateSettingsForms();
-  renderBranches();
+  // Settings/branches/signatory reads wait until the first screen is usable.
+  afterBoot(() => { renderSignatories(); hydrateSettingsForms(); renderBranches(); });
   renderSubscriptionCard();
 
   $("#brandingForm").addEventListener("submit", saveBranding);
