@@ -25,7 +25,7 @@ export const DEFAULT_BRANDING = Object.freeze({
   phone: "+91 9234277007",
   altPhone: "",
   whatsapp: "+91 9234277007",
-  email: "khuntest@yahoo.com",
+  email: "khuntestlabs@gmail.com",
   website: "https://khuntest.com",
   gstNumber: "",
   licenseNumber: "",

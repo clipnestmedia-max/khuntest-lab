@@ -10,7 +10,7 @@ const lab = {
   url: baseUrl,
   logo: `${baseUrl}/assets/khuntest-logo.png`,
   phone: "+919234277007",
-  email: "khuntest@yahoo.com",
+  email: "khuntestlabs@gmail.com",
   address: "Allalpatti, Laheriasarai, Darbhanga, Bihar"
 };
 
@@ -179,14 +179,14 @@ function renderPage(test, slug, related) {
   <script type="application/ld+json">${JSON.stringify(schemaFor(test, slug, description, faq))}</script>
 </head>
 <body>
-  <div class="topbar"><div class="container"><div>Allalpatti, Laheriasarai, Darbhanga, Bihar | Home Sample Collection Available</div><div>+91 9234277007 | khuntest@yahoo.com</div></div></div>
+  <div class="topbar"><div class="container"><div>Allalpatti, Laheriasarai, Darbhanga, Bihar | Home Sample Collection Available</div><div>+91 9234277007 | khuntestlabs@gmail.com</div></div></div>
   <nav class="nav"><div class="container nav-inner"><a class="brand" href="../../index.html"><img src="../../assets/khuntest-logo.png" alt="KhunTest Labs diagnostic center logo"><span>KHUNTEST LABS</span></a><input class="nav-toggle" id="navToggle" type="checkbox"><label class="nav-toggle-label" for="navToggle">☰</label><div class="menu"><a href="../../index.html">Home</a><a href="../../about.html">About</a><a href="../../tests.html">All Tests</a><a href="../../packages.html">Packages</a><a href="../../home-collection.html">Home Collection</a><a href="../../contact.html">Contact</a><a href="../../patient-login.html">Patient</a></div><a class="btn btn-red" href="../../booking.html?test=${encodeURIComponent(test.testCode || test.name)}">Book Now</a></div></nav>
   <main>
     <section class="page-hero"><div class="container"><div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../../tests.html">All Tests</a> / ${html(test.name)}</div><h1>${html(test.name)} in Darbhanga</h1><p>${html(description)}</p></div></section>
     <section class="section"><div class="container grid grid-2"><article class="card"><h2>Test Overview</h2><p>${html(test.name)} is listed in the verified KhunTest Labs test catalog${test.category ? ` under ${html(test.category)}` : ""}. This page uses catalog information stored in the project and avoids unverified medical claims.</p><h2>Why the Test is Performed</h2><p>This laboratory test may be ordered by a clinician for screening, diagnosis support, monitoring, or routine health evaluation depending on the patient history and symptoms.</p><h2>Included Parameters</h2><ul class="test-detail-list">${paramsHtml}</ul>${review ? `<div class="review-note">Some content for this test requires admin review because sample, preparation, or parameter details are missing or flagged in the verified catalog.</div>` : ""}</article><aside class="card"><h2>Booking Details</h2><p><b>Test code:</b> ${html(test.testCode || "Not configured")}</p><p><b>Category:</b> ${html(test.category || "Not configured")}</p><p><b>Sample type:</b> ${html(sample)}</p><p><b>Preparation:</b> ${html(preparation)}</p><p><b>Price:</b> ${html(price)}</p><p><b>Report time:</b> ${html(test.reportTime || "Report time is not configured in the verified catalog.")}</p><p><b>Home collection:</b> Per-test availability is not configured in the verified catalog. Contact KhunTest Labs to confirm.</p><div class="detail-actions"><a class="btn btn-red" href="../../booking.html?test=${encodeURIComponent(test.testCode || test.name)}">Book This Test</a><a class="btn btn-outline" href="../../tests.html">Back to All Tests</a></div></aside></div></section>
     <section class="section white seo-faq"><div class="container"><h2>${html(test.name)} FAQ</h2>${faq.map(([q, a]) => `<details><summary>${html(q)}</summary><p>${html(a)}</p></details>`).join("")}<h2>Related Tests</h2><div class="seo-links">${relatedHtml || `<a class="btn btn-outline btn-small" href="../../tests.html">View All Tests</a>`}</div></div></section>
   </main>
-  <footer class="footer"><div class="container footer-grid"><div><h3>KHUNTEST LABS</h3><p>Blood tests, home sample collection and online reports in Darbhanga.</p></div><div><h4>Public Website</h4><a href="../../about.html">About Us</a><a href="../../tests.html">All Tests</a><a href="../../packages.html">Health Packages</a><a href="../../home-collection.html">Home Collection</a></div><div><h4>Contact</h4><p>+91 9234277007</p><p>khuntest@yahoo.com</p><p>${lab.address}</p></div></div></footer>
+  <footer class="footer"><div class="container footer-grid"><div><h3>KHUNTEST LABS</h3><p>Blood tests, home sample collection and online reports in Darbhanga.</p></div><div><h4>Public Website</h4><a href="../../about.html">About Us</a><a href="../../tests.html">All Tests</a><a href="../../packages.html">Health Packages</a><a href="../../home-collection.html">Home Collection</a></div><div><h4>Contact</h4><p>+91 9234277007</p><p>khuntestlabs@gmail.com</p><p>${lab.address}</p></div></div></footer>
   <script type="application/json" id="test-data">${JSON.stringify(jsonData)}</script>
 </body>
 </html>

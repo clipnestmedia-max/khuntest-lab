@@ -8,7 +8,7 @@
     logo: "https://khuntest.com/favicon/android-chrome-512x512.png",
     phone: "+919234277007",
     displayPhone: "+91 9234277007",
-    email: "khuntest@yahoo.com",
+    email: "khuntestlabs@gmail.com",
     address: {
       streetAddress: "Allalpatti, Laheriasarai",
       addressLocality: "Darbhanga",
