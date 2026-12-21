@@ -17,6 +17,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # firebase-tools@latest (v16+) requires Node.js >= 22. The deployed
+      # Cloud Functions runtime is still set by firebase.json (nodejs20).
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Deploy Firestore security rules
         # Must never block the Hosting deploy below: if the service account
         # lacks Firestore rules permission this step fails, but the site
@@ -40,11 +47,6 @@ jobs:
             echo "::error::Firestore rules deploy failed (exit $STATUS): $ENCODED"
           fi
           exit 0
-
-      - name: Set up Node for Cloud Functions
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
 
       - name: Test and deploy Cloud Functions (getSharedReport)
         # Same reasoning as the rules step above: a functions-deploy problem
