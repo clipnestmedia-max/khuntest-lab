@@ -43,9 +43,12 @@ service cloud.firestore {
     function sameEmail(email) {
       // The address the person signs in with, from Firebase Authentication.
       // Not the email in their profile: patients can edit their own profile.
+      // It must also be confirmed, or a stranger could register with the
+      // address of a patient who has no account yet and open their reports.
       return userProfileExists()
         && isActiveUser()
         && request.auth.token.get('email', '') != ''
+        && request.auth.token.get('email_verified', false) == true
         && request.auth.token.email == email;
     }
 
