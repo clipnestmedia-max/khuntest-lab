@@ -182,6 +182,9 @@
       }
       .profile-grid { grid-template-columns: 1fr; }
     }
+    .verify-box { background:#fff8e6; border:1px solid #f0c36d; border-radius:12px; padding:16px 18px; margin:0 0 18px; line-height:1.5; }
+    .verify-box[hidden] { display:none; }
+    .verify-box p { margin:6px 0 12px; }
   </style>
 </head>
 <body>
@@ -215,6 +218,14 @@
       </form>
     </div>
 
+    <div id="verifyBox" class="verify-box" role="status" hidden>
+      <strong>Confirm your email to see all your reports</strong>
+      <p>We keep reports private until we know this email is yours. Open the link we send to <b id="verifyEmail"></b>, then come back here.</p>
+      <button class="btn btn-red" type="button" id="verifySend">Send confirmation link</button>
+      <button class="btn" type="button" id="verifyDone">I have confirmed</button>
+      <p id="verifyMsg" class="msg" aria-live="polite"></p>
+    </div>
+
     <div class="cards">
       <a class="card action-card" href="#bookingArea"><strong>My Reports</strong><span id="totalReports">Loading...</span></a>
       <a class="card action-card" href="#bookingArea"><strong>My Bookings</strong><span id="totalBookings">Loading...</span></a>
@@ -231,7 +242,7 @@
   </div>
 
   <script type="module">
-    import { createCustomerBillForBooking, getMyOnlineBookings, getPatientBookings, savePatientProfile } from "./firebase-service.js";
+    import { createCustomerBillForBooking, getEmailVerification, getMyOnlineBookings, getPatientBookings, resendVerificationEmail, savePatientProfile } from "./firebase-service.js";
     import { clearPatientSession, getCurrentPatient, logoutPatient, requestPatientPasswordReset, requirePatientAuth } from "./js/patient-auth.js";
 
     function safe(value) {
@@ -361,6 +372,35 @@
       window.location.href = "booking.html";
     };
 
+    async function showVerification() {
+      const state = await getEmailVerification().catch(() => null);
+      document.getElementById("verifyEmail").textContent = state?.email || "";
+      document.getElementById("verifyBox").hidden = !state || !state.needed || state.verified;
+      return state;
+    }
+
+    document.getElementById("verifySend").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const message = document.getElementById("verifyMsg");
+      button.disabled = true;
+      try {
+        await resendVerificationEmail();
+        message.textContent = "Link sent. If you cannot find it, check your spam folder.";
+      } catch (err) {
+        message.textContent = err?.code === "auth/too-many-requests"
+          ? "A link was sent recently. Please wait a few minutes and try again."
+          : "We could not send the link. Please try again, or call the lab.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("verifyDone").addEventListener("click", async () => {
+      const state = await showVerification();
+      if (state?.verified) return location.reload();
+      document.getElementById("verifyMsg").textContent = "Not confirmed yet. Please open the link in the email first.";
+    });
+
     async function loadPatientDashboard() {
       if (dashboardLoadPromise) return dashboardLoadPromise;
       dashboardLoadPromise = loadPatientDashboardData();
@@ -388,9 +428,14 @@
         "Your reports and bookings are available below.";
       fillProfileForm(user);
 
+      const verification = await showVerification();
+      // An empty list saved before the email was confirmed must not hide reports.
+      const forceRefresh = verification?.verified === true && !sessionStorage.getItem("khuntest_verified_refresh");
+      if (forceRefresh) sessionStorage.setItem("khuntest_verified_refresh", "1");
+
       try {
         const [patientBookingsResult, onlineBookingsResult] = await Promise.allSettled([
-          getPatientBookings(user.email, user.phone, user, { limitCount: 25 }),
+          getPatientBookings(user.email, user.phone, user, { limitCount: 25, forceRefresh }),
           currentAuthUser?.uid ? getMyOnlineBookings(currentAuthUser.uid, { limitCount: 25 }) : Promise.resolve([])
         ]);
         const patientBookings = patientBookingsResult.status === "fulfilled" ? patientBookingsResult.value : [];
@@ -402,7 +447,7 @@
 
         if (!patientBookings.length && !onlineRows.length) {
           const area = document.getElementById("bookingArea");
-          area.innerHTML = "<div class='empty'>No booking found for this account.</div>";
+          area.innerHTML = "<div class='empty'>" + (verification?.needed && !verification.verified ? "Confirm your email above to see bookings and reports filed under it." : "No booking found for this account.") + "</div>";
           return;
         }
 

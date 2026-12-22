@@ -2,6 +2,7 @@ import { auth, db } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signOut,
   onAuthStateChanged
@@ -794,6 +795,9 @@ export async function registerPatient({ name, email, phone, password, age, gende
   };
   await setDoc(doc(db, C.users, cred.user.uid), profile);
   await setDoc(doc(db, C.patients, cred.user.uid), profile, { merge: true });
+  // The account works without it, so a mail failure must not undo a sign-up.
+  // The dashboard offers to send it again.
+  if (!isPhoneOnlyEmail(loginEmail)) await sendEmailVerification(cred.user).catch((err) => console.warn("Verification email not sent", err?.code));
   const token = await cred.user.getIdToken();
   localStorage.setItem("auth_user", JSON.stringify(profile));
   localStorage.setItem("auth_token", cred.user.uid);
@@ -801,6 +805,37 @@ export async function registerPatient({ name, email, phone, password, age, gende
   localStorage.setItem("authToken", token);
   localStorage.setItem("patientUser", JSON.stringify(profile));
   return profile;
+}
+
+/** Accounts opened with only a mobile number get a made-up address that cannot receive mail. */
+function isPhoneOnlyEmail(email) {
+  return cleanEmail(email).endsWith("@patients.khuntest.local");
+}
+
+/**
+ * Whether the signed-in patient has confirmed their email. Reports and bills
+ * filed under an email open only once it is confirmed (see firestore.rules).
+ * justVerified means the link was clicked since the last visit, so anything
+ * cached from before it is out of date.
+ */
+export async function getEmailVerification() {
+  const user = auth.currentUser;
+  if (!user) return { email: "", verified: false, needed: false, justVerified: false };
+  const needed = Boolean(user.email) && !isPhoneOnlyEmail(user.email);
+  if (!needed) return { email: user.email || "", verified: false, needed, justVerified: false };
+  const { claims } = await user.getIdTokenResult();
+  if (claims.email_verified) return { email: user.email, verified: true, needed, justVerified: false };
+  // The click happens in the mail app; this session only learns of it by asking.
+  await user.reload().catch(() => {});
+  const verified = auth.currentUser?.emailVerified === true;
+  // The rules read the token, and the old one still says "not confirmed".
+  if (verified) await auth.currentUser.getIdToken(true);
+  return { email: user.email, verified, needed, justVerified: verified };
+}
+
+export async function resendVerificationEmail() {
+  if (!auth.currentUser) throw new Error("Please log in again.");
+  await sendEmailVerification(auth.currentUser);
 }
 
 export async function resetPatientPassword(email) {
