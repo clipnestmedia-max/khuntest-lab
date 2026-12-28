@@ -121,6 +121,7 @@
       }
     }
 
+    $("testSearch").value = new URLSearchParams(location.search).get("q") || "";
     $("testSearch").addEventListener("input", renderTests);
     $("categoryFilter").addEventListener("change", renderTests);
     load();
