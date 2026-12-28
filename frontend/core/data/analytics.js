@@ -5,7 +5,7 @@
 // scale a diagnostic centre actually runs at (hundreds of bookings a day); if
 // a customer outgrows it, the same shapes can be produced by a scheduled
 // aggregation without changing a single caller.
-import { getDocs, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getDocs, getDocsFromCache, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { col } from "../tenant.js";
 import { snapshotRows, toNumber, dateKey, bestTime, cached, CACHE_TTL } from "./helpers.js";
 import { fetchBookingsSnapshot } from "./bookings.js";
@@ -180,49 +180,54 @@ export function outstandingList(bookings = []) {
     .sort((a, b) => b.balanceDue - a.balanceDue);
 }
 
-/** Everything the dashboard's top strip needs, in one pass. */
-export async function dashboardStats() {
+// The dashboard's top strip, in three independent parts so each number can
+// appear as soon as its own collection has arrived. Reports are by far the
+// largest (every report carries its full result grid) and used to hold back
+// the whole screen.
+//
+// No orderBy / no dayKey filter on bookings and reports: legacy KhunTest rows
+// carry neither field and would be excluded. Read broadly and filter in JS.
+// Both go through fetch...Snapshot() so they share one Firestore read with the
+// list functions that run at the same time.
+function isToday(row, dateFields) {
   const today = dateKey();
-  // No orderBy / no dayKey filter on the query: legacy KhunTest rows carry
-  // neither field and would be excluded. Read broadly and filter in JS.
-  // Bookings go through fetchBookingsSnapshot() so this shares one Firestore
-  // read with listTodayBookings()/listBookings(), which run concurrently with
-  // this at dashboard boot instead of each querying the collection separately.
-  // Reports share one read with listReports() (the dashboard's pending table).
-  // Payments: only today's are used below, and the only writer of /payments
-  // (recordPayment in bookings.js) stamps every row with dayKey, so an
-  // equality query returns exactly today's rows instead of downloading up to
-  // 2000 payments. If that query fails, fall back to the old broad read.
-  const [bookingSnap, reportSnap, paymentSnap] = await Promise.all([
-    fetchBookingsSnapshot(2000),
-    fetchReportsSnapshot(2000),
-    getDocs(query(col("payments"), where("dayKey", "==", today), limit(2000)))
-      .catch(() => getDocs(query(col("payments"), limit(2000))))
-      .catch(() => ({ docs: [] }))
-  ]);
-  const allBookings = snapshotRows(bookingSnap);
-  const reports = (reportSnap.docs || []).map((d) => ({ id: d.id, ...d.data() }))
-    .map((r) => ({ reportStatus: legacyReportStatus(r) }));
-  const payments = (paymentSnap.docs || []).map((d) => ({ id: d.id, ...d.data() }));
+  if (row.dayKey === today) return true;
+  for (const f of dateFields) if (row[f] && dateKey(row[f]) === today) return true;
+  const ms = bestTime(row);
+  return Boolean(ms) && dateKey(new Date(ms)) === today;
+}
 
-  const isToday = (row, dateFields) => {
-    if (row.dayKey === today) return true;
-    for (const f of dateFields) if (row[f] && dateKey(row[f]) === today) return true;
-    const ms = bestTime(row);
-    return Boolean(ms) && dateKey(new Date(ms)) === today;
-  };
+export async function bookingStats({ source = "server" } = {}) {
+  const allBookings = snapshotRows(await fetchBookingsSnapshot(2000, { source }));
   const bookings = allBookings.filter((b) => isToday(b, ["createdAt", "collDate", "collectionDate"]));
-  const todayPayments = payments.filter((p) => isToday(p, ["paidAt", "createdAt", "date"]));
-
   return {
     todayBookings: bookings.length,
-    todayRevenue: todayPayments.reduce((s, p) => s + toNumber(p.amount ?? p.amountPaid), 0),
     todayBilled: bookings.reduce((s, b) => s + toNumber(b.totalAmount ?? b.grossTotal), 0),
     pendingSamples: bookings.filter((b) => ["New", "Sample Pending", ""].includes(b.bookingStatus || b.status || "")).length,
-    pendingReports: reports.filter((r) => r.reportStatus !== "Final").length,
-    completedReports: reports.filter((r) => r.reportStatus === "Final").length,
     outstanding: allBookings.reduce((s, b) => s + toNumber(
       b.balanceDue ?? b.dueAmount ?? Math.max(toNumber(b.totalAmount) - toNumber(b.paidAmount), 0)), 0)
+  };
+}
+
+export async function reportStats({ source = "server" } = {}) {
+  const snap = await fetchReportsSnapshot(2000, { source });
+  const statuses = (snap.docs || []).map((d) => legacyReportStatus(d.data()));
+  const completedReports = statuses.filter((s) => s === "Final").length;
+  return { completedReports, pendingReports: statuses.length - completedReports };
+}
+
+// Only today's payments are used, and the only writer of /payments
+// (recordPayment in bookings.js) stamps every row with dayKey, so an equality
+// query returns exactly today's rows. If it fails, fall back to a broad read.
+export async function paymentStats({ source = "server" } = {}) {
+  const read = source === "cache" ? getDocsFromCache : getDocs;
+  const snap = await read(query(col("payments"), where("dayKey", "==", dateKey()), limit(2000)))
+    .catch(() => read(query(col("payments"), limit(2000))))
+    .catch(() => ({ docs: [] }));
+  return {
+    todayRevenue: (snap.docs || []).map((d) => d.data())
+      .filter((p) => isToday(p, ["paidAt", "createdAt", "date"]))
+      .reduce((s, p) => s + toNumber(p.amount ?? p.amountPaid), 0)
   };
 }
 

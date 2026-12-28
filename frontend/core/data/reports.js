@@ -5,7 +5,7 @@
 // report must reproduce exactly what the patient was originally handed, even
 // if the laboratory has since revised its ranges.
 import {
-  getDocs, getDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
+  getDocs, getDocsFromCache, getDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { col, docRef, withLabId } from "../tenant.js";
@@ -518,13 +518,17 @@ export async function getReportByBooking(bookingId) {
 // release, search) still gets its own bigger query.
 const REPORTS_BOOT_LIMIT = 2000;
 
-export async function fetchReportsSnapshot(need) {
+/** `source: "cache"` reads this device's saved copy without touching the network. */
+export async function fetchReportsSnapshot(need, { source = "server" } = {}) {
+  if (source === "cache") {
+    return dedupe("reports:cached", () => getDocsFromCache(query(col("reports"), limit(REPORTS_BOOT_LIMIT))));
+  }
   if (need > REPORTS_BOOT_LIMIT) return getDocs(query(col("reports"), limit(need)));
   return dedupe("reports:snapshot", () => getDocs(query(col("reports"), limit(REPORTS_BOOT_LIMIT))));
 }
 
-export async function listReports({ status = "", max = 300 } = {}) {
-  const snap = await fetchReportsSnapshot(Math.max(max * 4, 1000));
+export async function listReports({ status = "", max = 300, source = "server" } = {}) {
+  const snap = await fetchReportsSnapshot(Math.max(max * 4, 1000), { source });
   let rows = snap.docs.map((d) => normalizeReport(d.id, d.data()));
   if (status) rows = rows.filter((r) => r.reportStatus === status);
   return sortByBestTime(rows).slice(0, max);

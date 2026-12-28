@@ -7,6 +7,66 @@
 <title data-brand-title="Laboratory Admin">Laboratory Admin</title>
 <link rel="icon" href="/favicon/favicon.ico" type="image/x-icon">
 <link rel="stylesheet" href="styles/platform.css">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<!-- Every module admin/admin.js needs, so they download together instead of one import level at a time. -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js">
+<link rel="modulepreload" href="admin/admin.js">
+<link rel="modulepreload" href="core/session.js">
+<link rel="modulepreload" href="core/firebase-config.js">
+<link rel="modulepreload" href="firebase-config.js">
+<link rel="modulepreload" href="core/tenant.js">
+<link rel="modulepreload" href="core/branding.js">
+<link rel="modulepreload" href="core/branding-defaults.js">
+<link rel="modulepreload" href="core/roles.js">
+<link rel="modulepreload" href="core/data/bookings.js">
+<link rel="modulepreload" href="core/data/ids.js">
+<link rel="modulepreload" href="core/data/helpers.js">
+<link rel="modulepreload" href="core/format.js">
+<link rel="modulepreload" href="core/data/patients.js">
+<link rel="modulepreload" href="core/audit.js">
+<link rel="modulepreload" href="core/data/reports.js">
+<link rel="modulepreload" href="core/data/tests.js">
+<link rel="modulepreload" href="core/flags.js">
+<link rel="modulepreload" href="core/data/home-collections.js">
+<link rel="modulepreload" href="core/data/staff.js">
+<link rel="modulepreload" href="core/data/analytics.js">
+<link rel="modulepreload" href="core/boot-idle.js">
+<link rel="modulepreload" href="core/whatsapp.js">
+<link rel="modulepreload" href="core/ui.js">
+<link rel="modulepreload" href="admin/booking-screen.js">
+<link rel="modulepreload" href="admin/receipt.js">
+<link rel="modulepreload" href="admin/report-entry.js">
+<link rel="modulepreload" href="admin/culture-report-entry.js">
+<link rel="modulepreload" href="core/data/culture.js">
+<link rel="modulepreload" href="core/culture-logic.js">
+<link rel="modulepreload" href="admin/report-share.js">
+<link rel="modulepreload" href="js/shared-report-logic.js">
+<link rel="modulepreload" href="core/medical/report-integration.js">
+<link rel="modulepreload" href="core/medical/engine.js">
+<link rel="modulepreload" href="core/medical/schema.js">
+<link rel="modulepreload" href="core/medical/rules.js">
+<link rel="modulepreload" href="core/medical/codes.js">
+<link rel="modulepreload" href="core/medical/intervals.js">
+<link rel="modulepreload" href="core/medical/interpretation.js">
+<link rel="modulepreload" href="core/medical/config.js">
+<link rel="modulepreload" href="core/medical/lights-criteria.js">
+<link rel="modulepreload" href="core/medical/review.js">
+<link rel="modulepreload" href="admin/bulk-release.js">
+<link rel="modulepreload" href="admin/settings-screen.js">
+<link rel="modulepreload" href="core/report-templates.js">
+<link rel="modulepreload" href="core/qrcode.js">
+<link rel="modulepreload" href="core/vendor/qrcode-generator.mjs">
+<link rel="modulepreload" href="core/vendor/qrcode-generator-utf8.mjs">
+<link rel="modulepreload" href="core/barcode.js">
+<link rel="modulepreload" href="core/image-upload.js">
+<link rel="modulepreload" href="core/subscription.js">
+<link rel="modulepreload" href="admin/medical-screen.js">
+<link rel="modulepreload" href="admin/machine-results-screen.js">
+<link rel="modulepreload" href="core/data/machine-results.js">
+<link rel="modulepreload" href="admin/culture-masters-screen.js">
 </head>
 <body>
 <div class="app" id="app">

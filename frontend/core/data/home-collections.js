@@ -4,7 +4,7 @@
 // at a glance where every sample is. Statuses only move forward except for an
 // explicit Cancelled, which any admin may set.
 import {
-  getDocs, getDoc, setDoc, updateDoc, query, where, orderBy, limit, onSnapshot,
+  getDocs, getDocsFromCache, getDoc, setDoc, updateDoc, query, where, orderBy, limit, onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { col, docRef, withLabId } from "../tenant.js";
@@ -131,12 +131,12 @@ export async function getHomeCollection(requestId) {
   return snap.exists() ? normalizeHomeCollection(snap.id, snap.data()) : null;
 }
 
-export async function listHomeCollections({ status = "", assignedToUid = "", max = 300 } = {}) {
+export async function listHomeCollections({ status = "", assignedToUid = "", max = 300, source = "server" } = {}) {
   const clauses = [col("homeCollections")];
   if (status) clauses.push(where("status", "==", status));
   if (assignedToUid) clauses.push(where("assignedToUid", "==", assignedToUid));
   clauses.push(orderBy("scheduledAt", "asc"), limit(max));
-  const snap = await getDocs(query(...clauses));
+  const snap = await (source === "cache" ? getDocsFromCache : getDocs)(query(...clauses));
   return snap.docs.map((d) => normalizeHomeCollection(d.id, d.data()));
 }
 

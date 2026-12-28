@@ -4,7 +4,7 @@
 // price at the time of booking). That is deliberate: a laboratory that raises
 // the CBC price next month must not retroactively change last month's bills.
 import {
-  getDocs, getDoc, setDoc, updateDoc, deleteDoc, addDoc, query, where, orderBy, limit,
+  getDocs, getDocsFromCache, getDoc, setDoc, updateDoc, deleteDoc, addDoc, query, where, orderBy, limit,
   onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { col, docRef, withLabId } from "../tenant.js";
@@ -262,23 +262,27 @@ export async function deleteBooking(bookingId) {
 // gets its own bigger query.
 const BOOKINGS_BOOT_LIMIT = 2000;
 
-export async function fetchBookingsSnapshot(need) {
+/** `source: "cache"` reads this device's saved copy without touching the network. */
+export async function fetchBookingsSnapshot(need, { source = "server" } = {}) {
+  if (source === "cache") {
+    return dedupe("bookings:cached", () => getDocsFromCache(query(col("bookings"), limit(BOOKINGS_BOOT_LIMIT))));
+  }
   if (need > BOOKINGS_BOOT_LIMIT) return getDocs(query(col("bookings"), limit(need)));
   return dedupe("bookings:snapshot", () => getDocs(query(col("bookings"), limit(BOOKINGS_BOOT_LIMIT))));
 }
 
 // No orderBy: a legacy booking without `createdAt` would be excluded entirely.
-export async function listBookings({ max = 400, status = "" } = {}) {
-  const snap = await fetchBookingsSnapshot(Math.max(max * 4, 1500));
+export async function listBookings({ max = 400, status = "", source = "server" } = {}) {
+  const snap = await fetchBookingsSnapshot(Math.max(max * 4, 1500), { source });
   let rows = snap.docs.map((d) => normalizeBooking(d.id, d.data()));
   if (status) rows = rows.filter((b) => b.bookingStatus === status);
   return sortByBestTime(rows).slice(0, max);
 }
 
-export async function listTodayBookings() {
+export async function listTodayBookings({ source = "server" } = {}) {
   // dayKey isn't on legacy bookings; match it OR a best-time that lands today.
   const today = dateKey();
-  const snap = await fetchBookingsSnapshot(1500);
+  const snap = await fetchBookingsSnapshot(1500, { source });
   const rows = snap.docs.map((d) => normalizeBooking(d.id, d.data()))
     .filter((b) => {
       const raw = b.createdAt || b.scheduledAt;

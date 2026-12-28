@@ -53,6 +53,7 @@ const cache = {
   bookings: null, reports: null, patients: null, tests: null,
   homeCollections: null, staff: null, audit: null
 };
+let dashboardRun = 0;   // latest dashboard paint; older ones must not overwrite it
 const loadedTabs = new Set();
 
 export const session = await requireStaff();
@@ -181,36 +182,108 @@ async function tests(force = false) {
 
 // ---------- dashboard ----------
 
+// Each panel paints as soon as its own data is in, instead of all of them
+// waiting for the slowest collection. On a return visit the copy saved on this
+// device paints first, then the server's answer replaces it.
 async function renderDashboard() {
-  const [stats, todayRows, reportRows, hcRows] = await Promise.all([
-    Analytics.dashboardStats(),
-    Bookings.listTodayBookings(),
-    reports(),
-    HomeCollections.listHomeCollections({ max: 200 }).catch(() => [])
-  ]);
+  const run = ++dashboardRun;
+  if (!cache.reports) {
+    setSyncing(true);
+    await paintDashboard("cache", run).catch(() => {});   // nothing saved yet
+  }
+  try {
+    await paintDashboard("server", run);
+  } finally {
+    if (run === dashboardRun) setSyncing(false);
+  }
+}
 
+function setSyncing(on) {
+  const button = $("#refreshBtn");
+  button.textContent = on ? "Updating…" : "Refresh";
+  button.setAttribute("aria-busy", String(on));
+}
+
+async function paintDashboard(source, run) {
+  const fromCache = source === "cache";
+  // A later refresh owns the screen: never let an older run paint over it.
+  const current = () => run === dashboardRun;
+  const stats = {};
+  const paintStats = (part) => {
+    if (!current()) return;
+    Object.assign(stats, part);
+    // The saved copy fills the strip in one go; the server's numbers replace
+    // them only once complete, so good numbers never flicker back to "…".
+    const complete = Object.keys(stats).length === 9;
+    if (!complete && (fromCache || $("#dashStats").dataset.filled)) return;
+    if (complete) $("#dashStats").dataset.filled = "1";
+    renderDashStats(stats);
+  };
+  // An empty saved collection means "never downloaded", not "no bookings".
+  const rowsOrThrow = (rows) => {
+    if (fromCache && !rows.length) throw new Error("not cached");
+    return rows;
+  };
+
+  if (!fromCache) paintStats({});
+
+  // Everything shares one connection, so ask for the small collections first
+  // and the heavy reports after them. Asked together, today's bookings queue
+  // behind thousands of result grids.
+  const bookingsIn = Analytics.bookingStats({ source });
+  const reportsTurn = bookingsIn.catch(() => {});
+
+  await Promise.all([
+    bookingsIn.then(paintStats),
+    reportsTurn.then(() => Analytics.reportStats({ source })).then((part) => {
+      if (fromCache && !(part.completedReports + part.pendingReports)) return;
+      paintStats(part);
+    }),
+    Analytics.paymentStats({ source }).then(paintStats),
+    Bookings.listTodayBookings({ source }).then(async (todayRows) => {
+      if (fromCache) rowsOrThrow(await Bookings.listBookings({ max: 1, source }));
+      if (!current()) return;
+      paintStats({ patientsToday: new Set(todayRows.map((b) => b.patientId)).size });
+      renderDashBookings(todayRows);
+    }),
+    reportsTurn.then(() => (fromCache ? Reports.listReports({ max: 400, source }).then(rowsOrThrow) : reports()))
+      .then((rows) => { if (current()) renderDashPending(rows); }),
+    HomeCollections.listHomeCollections({ max: 200, source }).catch(() => []).then((hcRows) => {
+      if (!current() || (fromCache && !hcRows.length)) return;
+      paintStats({ homeCollections: hcRows.filter((r) => !["Report Ready", "Cancelled"].includes(r.status)).length });
+      renderDashPipeline(hcRows);
+    })
+  ]);
+}
+
+function renderDashStats(s) {
+  const money = (v) => (v === undefined ? undefined : rupees(v));
   $("#dashStats").innerHTML = [
-    ["Today's bookings", stats.todayBookings, "", "info"],
-    ["Collected today", rupees(stats.todayRevenue), `billed ${rupees(stats.todayBilled)}`, "ok"],
-    ["Pending samples", stats.pendingSamples, "awaiting collection", stats.pendingSamples ? "warn" : ""],
-    ["Pending reports", stats.pendingReports, "not yet released", stats.pendingReports ? "warn" : ""],
-    ["Completed reports", stats.completedReports, "released", "ok"],
-    ["Outstanding", rupees(stats.outstanding), "unpaid balances", stats.outstanding ? "danger" : ""],
-    ["Home collections", hcRows.filter((r) => !["Report Ready", "Cancelled"].includes(r.status)).length, "in progress", "info"],
-    ["Patients today", new Set(todayRows.map((b) => b.patientId)).size, "unique", ""]
+    ["Today's bookings", s.todayBookings, "", "info"],
+    ["Collected today", money(s.todayRevenue), s.todayBilled === undefined ? "" : `billed ${rupees(s.todayBilled)}`, "ok"],
+    ["Pending samples", s.pendingSamples, "awaiting collection", s.pendingSamples ? "warn" : ""],
+    ["Pending reports", s.pendingReports, "not yet released", s.pendingReports ? "warn" : ""],
+    ["Completed reports", s.completedReports, "released", "ok"],
+    ["Outstanding", money(s.outstanding), "unpaid balances", s.outstanding ? "danger" : ""],
+    ["Home collections", s.homeCollections, "in progress", "info"],
+    ["Patients today", s.patientsToday, "unique", ""]
   ].map(([label, value, hint, kind]) => `
     <div class="stat ${kind}">
-      <div class="label">${esc(label)}</div><div class="value">${esc(value)}</div>
+      <div class="label">${esc(label)}</div><div class="value">${esc(value ?? "…")}</div>
       ${hint ? `<div class="hint">${esc(hint)}</div>` : ""}
     </div>`).join("");
+}
 
+function renderDashBookings(todayRows) {
   renderRows("dashBookingsBody", todayRows.slice(0, 12), (b) => `
     <tr><td class="mono">${esc(b.billNo)}</td><td>${esc(b.patientName)}</td>
       <td class="small">${esc(b.testNames.slice(0, 44))}${b.testNames.length > 44 ? "…" : ""}</td>
       <td class="right mono">${esc(rupees(b.totalAmount))}</td>
       <td>${pill(b.bookingStatus)}</td></tr>`,
     { colspan: 5, empty: "No bookings today yet." });
+}
 
+function renderDashPending(reportRows) {
   const pending = reportRows.filter((r) => r.reportStatus !== "Final").slice(0, 12);
   renderRows("dashPendingBody", pending, (r) => {
     const p = Reports.gridProgress(r.groups);
@@ -218,7 +291,9 @@ async function renderDashboard() {
       <td>${progressBar(p.entered, p.total)} <span class="small muted">${p.entered}/${p.total}</span></td>
       <td class="actions"><button class="btn btn-sm btn-outline" data-open-report="${esc(r.reportId)}" type="button">Open</button></td></tr>`;
   }, { colspan: 4, empty: "No reports pending." });
+}
 
+function renderDashPipeline(hcRows) {
   const counts = HomeCollections.pipelineCounts(hcRows);
   $("#hcPipeline").innerHTML = HomeCollections.HC_STATUS.map((status) => `
     <div class="stat ${counts[status] ? "info" : ""}">
@@ -235,7 +310,15 @@ async function renderDashboard() {
 let bookingFilter = { text: "", status: "" };
 
 async function renderBookings() {
-  const rows = await bookings();
+  if (!cache.bookings) {
+    // Saved copy first; the server's answer replaces it below.
+    const saved = await Bookings.listBookings({ max: 600, source: "cache" }).catch(() => []);
+    if (saved.length && !cache.bookings) paintBookings(saved);
+  }
+  paintBookings(await bookings());
+}
+
+function paintBookings(rows) {
   const select = $("#bookingStatusFilter");
   if (select.options.length <= 1) {
     Bookings.BOOKING_STATUS.forEach((s) => select.add(new Option(s, s)));
@@ -395,7 +478,15 @@ async function openCollectDialog(bookingId) {
 let reportFilter = { text: "", status: "" };
 
 async function renderReports() {
-  const rows = await reports();
+  if (!cache.reports) {
+    // Saved copy first; the server's answer replaces it below.
+    const saved = await Reports.listReports({ max: 400, source: "cache" }).catch(() => []);
+    if (saved.length && !cache.reports) paintReports(saved);
+  }
+  paintReports(await reports());
+}
+
+function paintReports(rows) {
   const releasable = rows.filter(isBulkReleasable).length;
   const releaseBtn = $("#releaseDraftsBtn");
   releaseBtn.textContent = `Release all complete drafts (${releasable})`;

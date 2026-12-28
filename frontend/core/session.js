@@ -11,7 +11,7 @@ import { auth, db } from "./firebase-config.js";
 import {
   signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { doc, getDoc, terminate, clearIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { getLabId } from "./tenant.js";
 
 const ACTIVE_SUBSCRIPTION = Object.freeze({
@@ -119,6 +119,9 @@ export async function login(email, password) {
 export async function logout() {
   cachedSession = null;
   try { await signOut(auth); } catch { /* already signed out */ }
+  // Remove the on-disk copy of bookings and reports (see firebase-config.js).
+  // Fails harmlessly while the panel is still open in another tab.
+  try { await terminate(db); await clearIndexedDbPersistence(db); } catch { /* another tab is open */ }
 }
 
 export { getLabId };
