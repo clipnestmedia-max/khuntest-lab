@@ -12,224 +12,46 @@
   <title>Patient Dashboard - KHUNTEST LABS</title>
   <meta name="robots" content="noindex, nofollow">
   <script src="seo.js" defer></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      background: #f5f8fc;
-      color: #0f172a;
-    }
-
-    .topbar {
-      background: #062b5f;
-      color: #fff;
-      padding: 18px 30px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      font-size: 22px;
-      font-weight: 900;
-    }
-
-    .logout-btn {
-      border: none;
-      background: #d60000;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .container {
-      max-width: 1100px;
-      margin: 30px auto;
-      padding: 0 20px;
-    }
-
-    .welcome {
-      background: #fff;
-      border-radius: 18px;
-      padding: 26px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-      margin-bottom: 22px;
-    }
-
-    .welcome h1 {
-      color: #062b5f;
-      margin-bottom: 8px;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-    }
-
-    .card h3 {
-      color: #64748b;
-      font-size: 15px;
-      margin-bottom: 10px;
-    }
-
-    .card .num {
-      font-size: 30px;
-      font-weight: 900;
-      color: #062b5f;
-    }
-    .action-card {
-      text-decoration: none;
-      color: inherit;
-      min-height: 92px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      text-align: left;
-    }
-    .action-card strong {
-      color: #062b5f;
-      font-size: 18px;
-      margin-bottom: 6px;
-    }
-    .action-card span {
-      color: #64748b;
-      font-size: 14px;
-    }
-    button.action-card {
-      border: 0;
-      cursor: pointer;
-    }
-
-    .section {
-      background: #fff;
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 16px;
-    }
-
-    th, td {
-      padding: 12px;
-      border-bottom: 1px solid #e5e7eb;
-      text-align: left;
-      font-size: 14px;
-    }
-
-    th {
-      background: #f1f5f9;
-      color: #062b5f;
-    }
-
-    .btn {
-      display: inline-block;
-      background: #062b5f;
-      color: #fff;
-      text-decoration: none;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 800;
-      border: 0;
-      cursor: pointer;
-    }
-    .btn-red { background:#d60000; }
-    .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
-    .profile-grid { display:grid; grid-template-columns:repeat(2,minmax(220px,1fr)); gap:12px; margin-top:14px; }
-    .profile-grid .full { grid-column:1/-1; }
-    input,select,textarea{width:100%;padding:10px;border:1px solid #d9e2ef;border-radius:8px;margin-top:6px}
-    .msg{margin-top:10px;font-weight:800;color:#166534}
-
-    .empty {
-      padding: 20px;
-      text-align: center;
-      color: #64748b;
-    }
-
-    @media (max-width: 800px) {
-      .cards {
-        grid-template-columns: 1fr;
-      }
-
-      .topbar {
-        padding: 15px;
-      }
-
-      table {
-        font-size: 12px;
-      }
-      .profile-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+<link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="pages.css">
 </head>
 <body>
-
-  <div class="topbar">
-    <div class="brand">KHUNTEST LABS - Patient Dashboard</div>
-    <button class="logout-btn" onclick="logout()">Logout</button>
-  </div>
-
-  <div class="container">
-    <div class="welcome">
-      <h1 id="welcomeName">Welcome Patient</h1>
-      <p id="patientEmail">Loading...</p>
-      <div class="toolbar">
-        <a class="btn btn-red" href="booking.html">New Booking</a>
-        <button class="btn" type="button" onclick="toggleProfile()">Edit Profile</button>
-        <button class="btn" type="button" onclick="changePassword()">Change Password</button>
-      </div>
-      <form id="profileForm" class="profile-grid" style="display:none;">
-        <label>Full Name<input name="name"></label>
-        <label>Age<input name="age"></label>
-        <label>Gender<select name="gender"><option></option><option>Male</option><option>Female</option><option>Other</option></select></label>
-        <label>Mobile<input name="phone"></label>
-        <label>WhatsApp<input name="whatsapp"></label>
-        <label>Email<input name="email" readonly></label>
-        <label class="full">Address<textarea name="address"></textarea></label>
-        <label>City<input name="city"></label>
-        <label>Pincode<input name="pincode"></label>
-        <div class="full"><button class="btn btn-red" type="submit">Save Profile</button></div>
-        <div id="profileMsg" class="msg full"></div>
-      </form>
-    </div>
-
-    <div class="cards">
-      <a class="card action-card" href="#bookingArea"><strong>My Reports</strong><span id="totalReports">Loading...</span></a>
-      <a class="card action-card" href="#bookingArea"><strong>My Bookings</strong><span id="totalBookings">Loading...</span></a>
-      <a class="card action-card" href="booking.html"><strong>Book a Test</strong><span>Schedule a visit or home collection</span></a>
-      <a class="card action-card" href="#bookingArea"><strong>Payment History</strong><span>See payment status with each booking</span></a>
-      <button class="card action-card" type="button" onclick="toggleProfile()"><strong>My Profile</strong><span>Update contact details</span></button>
-      <button class="card action-card" type="button" onclick="logout()"><strong>Logout</strong><span>End this session</span></button>
-    </div>
-
-    <div class="section">
-      <h2>Your Bookings / Reports</h2>
-      <div id="bookingArea" class="empty">Loading bookings...</div>
-    </div>
-  </div>
-
+<header><div class="wrap"><a class="brand" href="index.html"><img src="assets/khuntest-mark.png" alt="" width="52" height="53"><span><b>Khun</b>Test Labs</span></a>
+<input class="toggle" id="navToggle" type="checkbox" aria-label="Open menu"><label class="burger" for="navToggle"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><path d="M2 2H24M2 10H24M2 18H24" stroke="#0b2a5b" stroke-width="3.4" stroke-linecap="round"/></svg></label>
+<nav class="menu"><a href="tests.html">All tests</a><a href="packages.html">Packages</a><a href="home-collection.html">Home collection</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="patient-dashboard.html" aria-current="page">My reports</a></nav>
+<button class="btn ghost" type="button" onclick="logout()">Log out</button></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="artReady" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#ffc83d"/><circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 13" stroke-linecap="round"/><rect x="62" y="32" width="76" height="138" rx="13" fill="#0b2a5b"/><rect x="68" y="42" width="64" height="116" rx="5" fill="#fff"/><g transform="translate(76 48) scale(.75)"><path d="M32 55C6 38 8 14 22 13C28 13 31 17 32 21C33 17 37 13 43 13C56 14 58 38 32 55Z" fill="#d3131c" stroke="#0b2a5b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 34H24L28 25L34 44L38 34H52" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g><g fill="#bfe3ee"><rect x="76" y="100" width="48" height="8" rx="4"/><rect x="76" y="114" width="48" height="8" rx="4"/></g><g fill="#23804f"><rect x="76" y="100" width="34" height="8" rx="4"/><rect x="76" y="114" width="26" height="8" rx="4"/></g><circle cx="136" cy="146" r="22" fill="#23804f" stroke="#fff" stroke-width="4"/><path d="M126 146l8 8l13 -15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="artTube" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#f6a5b5"/><circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 13" stroke-linecap="round"/><path d="M80 44H120V136A20 20 0 0 1 80 136Z" fill="#fff" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 92H118V136A18 18 0 0 1 82 136Z" fill="#d3131c"/><rect x="72" y="34" width="56" height="20" rx="6" fill="#ffc83d" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></symbol></svg>
+<main class="mine">
+<section class="top teal"><div class="wrap"><h1 id="welcomeName">Welcome</h1><p class="hindi" id="patientEmail">Loading...</p></div><svg class="art" viewBox="0 40 1440 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A family reads their report on a phone"><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(0.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(12.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(24.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(36.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(48.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(60.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(72.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(84.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(96.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(108.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(120.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(132.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(144.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(156.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(168.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(180.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(192.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(204.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(216.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(228.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(240.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(252.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(264.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(276.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(288.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(300.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(312.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(324.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(336.0 720 250)" /><ellipse cx="720" cy="85" rx="11" ry="15.0" fill="#fff3cf" transform="rotate(348.0 720 250)" /><circle cx="720" cy="250" r="147" fill="#ffe08a"/><path d="M250 440C244 350 258 332 250 260" stroke="#0b2a5b" stroke-width="9" fill="none"/><g transform="translate(250 382) rotate(24) scale(-1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 382) rotate(-24) scale(1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 368) rotate(28) scale(-1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 368) rotate(-28) scale(1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 353) rotate(32) scale(-1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 353) rotate(-32) scale(1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 338) rotate(36) scale(-1 1)"><path d="M0 0Q31 -17 62 0Q31 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H50" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 338) rotate(-36) scale(1 1)"><path d="M0 0Q31 -17 62 0Q31 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H50" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 323) rotate(40) scale(-1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 323) rotate(-40) scale(1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 309) rotate(44) scale(-1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 309) rotate(-44) scale(1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 294) rotate(48) scale(-1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 294) rotate(-48) scale(1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 279) rotate(52) scale(-1 1)"><path d="M0 0Q19 -17 38 0Q19 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H30" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 279) rotate(-52) scale(1 1)"><path d="M0 0Q19 -17 38 0Q19 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H30" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 264) rotate(56) scale(-1 1)"><path d="M0 0Q16 -17 32 0Q16 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H26" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(250 264) rotate(-56) scale(1 1)"><path d="M0 0Q16 -17 32 0Q16 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H26" stroke="#ffe08a" stroke-width="2"/></g><path d="M1190 440C1184 345 1198 326 1190 250" stroke="#0b2a5b" stroke-width="9" fill="none"/><g transform="translate(1190 379) rotate(24) scale(-1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 379) rotate(-24) scale(1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 364) rotate(28) scale(-1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 364) rotate(-28) scale(1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 348) rotate(32) scale(-1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 348) rotate(-32) scale(1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 332) rotate(36) scale(-1 1)"><path d="M0 0Q31 -17 62 0Q31 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H50" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 332) rotate(-36) scale(1 1)"><path d="M0 0Q31 -17 62 0Q31 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H50" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 317) rotate(40) scale(-1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 317) rotate(-40) scale(1 1)"><path d="M0 0Q28 -17 56 0Q28 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H45" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 301) rotate(44) scale(-1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 301) rotate(-44) scale(1 1)"><path d="M0 0Q25 -17 50 0Q25 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H40" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 286) rotate(48) scale(-1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 286) rotate(-48) scale(1 1)"><path d="M0 0Q22 -17 44 0Q22 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H35" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 270) rotate(52) scale(-1 1)"><path d="M0 0Q19 -17 38 0Q19 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H30" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 270) rotate(-52) scale(1 1)"><path d="M0 0Q19 -17 38 0Q19 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H30" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 255) rotate(56) scale(-1 1)"><path d="M0 0Q16 -17 32 0Q16 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H26" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(1190 255) rotate(-56) scale(1 1)"><path d="M0 0Q16 -17 32 0Q16 17 0 0Z" fill="#23804f" stroke="#0b2a5b" stroke-width="2.5"/><path d="M4 0H26" stroke="#ffe08a" stroke-width="2"/></g><g transform="translate(720 196) scale(1.5) translate(-100 -92)"><rect x="62" y="32" width="76" height="138" rx="13" fill="#0b2a5b"/><rect x="68" y="42" width="64" height="116" rx="5" fill="#fff"/><g transform="translate(76 48) scale(.75)"><path d="M32 55C6 38 8 14 22 13C28 13 31 17 32 21C33 17 37 13 43 13C56 14 58 38 32 55Z" fill="#d3131c" stroke="#0b2a5b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 34H24L28 25L34 44L38 34H52" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g><g fill="#bfe3ee"><rect x="76" y="102" width="48" height="8" rx="4"/><rect x="76" y="116" width="48" height="8" rx="4"/><rect x="76" y="130" width="48" height="8" rx="4"/></g><g fill="#23804f"><rect x="76" y="102" width="34" height="8" rx="4"/><rect x="76" y="116" width="26" height="8" rx="4"/><rect x="76" y="130" width="40" height="8" rx="4"/></g></g><g transform="translate(500 384) scale(1.02 1.02)"><path d="M-40 -196C-52 -120 -66 -60 -74 0H72C64 -70 54 -130 42 -196Q0 -214 -40 -196Z" fill="#d3131c" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-70 -4l9 -18l9 18Z" fill="#fff"/><path d="M-52 -4l9 -18l9 18Z" fill="#fff"/><path d="M-34 -4l9 -18l9 18Z" fill="#fff"/><path d="M-16 -4l9 -18l9 18Z" fill="#fff"/><path d="M2 -4l9 -18l9 18Z" fill="#fff"/><path d="M20 -4l9 -18l9 18Z" fill="#fff"/><path d="M38 -4l9 -18l9 18Z" fill="#fff"/><path d="M56 -4l9 -18l9 18Z" fill="#fff"/><circle cx="-30" cy="-60" r="4" fill="#fff"/><circle cx="0" cy="-50" r="4" fill="#fff"/><circle cx="30" cy="-60" r="4" fill="#fff"/><circle cx="-14" cy="-86" r="4" fill="#fff"/><circle cx="18" cy="-88" r="4" fill="#fff"/><circle cx="-40" cy="-34" r="4" fill="#fff"/><circle cx="42" cy="-36" r="4" fill="#fff"/>
+<path d="M-42 -190C-10 -150 30 -110 60 -84L56 -120C36 -140 14 -170 0 -204Z" fill="#fff" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-10 -232h22v36h-22Z" fill="#a8663c" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32 -262A34 34 0 0 1 28 -282L31 -266L46 -250L32 -245L31 -232Q22 -216 0 -219A34 34 0 0 1 -32 -262Z" fill="#a8663c" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-4 -264Q12 -280 29 -264Q12 -252 -4 -264Z" fill="#fff" stroke="#0b2a5b" stroke-width="3"/><circle cx="14" cy="-265" r="5.5" fill="#0b2a5b"/><path d="M16 -236q8 3 13 -2" fill="none" stroke="#0b2a5b" stroke-width="3.5" stroke-linecap="round"/><path d="M-34 -192C-62 -320 40 -330 34 -276C14 -296 -10 -290 -14 -262C-18 -232 -6 -210 -2 -196Z" fill="#d3131c" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 -276C14 -296 -10 -290 -14 -262C-18 -232 -6 -210 -2 -196" fill="none" stroke="#fff" stroke-width="6"/><path d="M-8 -272Q4 -290 26 -285" fill="none" stroke="#241a1a" stroke-width="7"/><circle cx="26" cy="-273" r="4" fill="#d3131c"/>
+<path d="M34 -178C62 -160 66 -130 42 -112" fill="none" stroke="#0b2a5b" stroke-width="22" stroke-linecap="round"/><path d="M34 -178C62 -160 66 -130 42 -112" fill="none" stroke="#a8663c" stroke-width="15" stroke-linecap="round"/><path d="M62 -136l-16 -6M58 -126l-15 -7" stroke="#ffc83d" stroke-width="4"/></g><g transform="translate(940 384) scale(-1.02 1.02)"><path d="M-30 -60L-34 -4H-6L0 -50L8 -4H36L32 -60Z" fill="#fff" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-36 -4h34M8 -4h36" stroke="#0b2a5b" stroke-width="10" stroke-linecap="round"/><path d="M72 -128V-2M72 -128q0 -16 16 -14" fill="none" stroke="#0b2a5b" stroke-width="8" stroke-linecap="round"/><path d="M-38 -194C-50 -140 -50 -90 -48 -46H50C50 -100 48 -150 38 -194Q0 -212 -38 -194Z" fill="#f6a5b5" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 -200V-46" stroke="#0b2a5b" stroke-width="3"/><circle cx="4" cy="-180" r="4" fill="#ffc83d"/><circle cx="4" cy="-164" r="4" fill="#ffc83d"/><circle cx="4" cy="-148" r="4" fill="#ffc83d"/><path d="M-10 -232h22v36h-22Z" fill="#a8663c" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32 -262A34 34 0 0 1 28 -282L31 -266L46 -250L32 -245L31 -232Q22 -216 0 -219A34 34 0 0 1 -32 -262Z" fill="#a8663c" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-4 -264Q12 -280 29 -264Q12 -252 -4 -264Z" fill="#fff" stroke="#0b2a5b" stroke-width="3"/><circle cx="14" cy="-265" r="5.5" fill="#0b2a5b"/><path d="M16 -236q8 3 13 -2" fill="none" stroke="#0b2a5b" stroke-width="3.5" stroke-linecap="round"/><path d="M-34 -256C-44 -306 20 -314 32 -282C12 -290 -4 -286 -12 -270L-18 -248Z" fill="#fff" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 -243q8 -6 18 0q-6 8 -20 5Z" fill="#fff" stroke="#0b2a5b" stroke-width="2.5"/><circle cx="14" cy="-264" r="13" fill="none" stroke="#0b2a5b" stroke-width="3.5"/><path d="M1 -264H-20" stroke="#0b2a5b" stroke-width="3.5"/><path d="M34 -182C64 -164 74 -140 70 -122" fill="none" stroke="#0b2a5b" stroke-width="28" stroke-linecap="round"/><path d="M34 -182C64 -164 74 -140 70 -122" fill="none" stroke="#f6a5b5" stroke-width="21" stroke-linecap="round"/><circle cx="70" cy="-122" r="11" fill="#a8663c"/></g><path d="M-400 380H1840V480H-400Z" fill="#0b2a5b"/></svg></section>
+<nav class="tiles" aria-label="Your account">
+<a href="#bookings"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#artReady"/></svg><b>Reports</b><span id="totalReports">Loading...</span></a>
+<a href="#bookings"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#artTube"/></svg><b>Bookings</b><span id="totalBookings">Loading...</span></a>
+<a href="booking.html"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#ffc83d"/><circle cx="100" cy="100" r="86" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 13" stroke-linecap="round"/><rect x="62" y="32" width="76" height="138" rx="13" fill="#0b2a5b"/><rect x="68" y="42" width="64" height="116" rx="5" fill="#fff"/><rect x="74" y="52" width="52" height="14" rx="4" fill="#0b2a5b"/><rect x="74" y="76" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="88" y="76" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="102" y="76" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="116" y="76" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="74" y="90" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="88" y="90" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="102" y="90" width="10" height="10" rx="2" fill="#d3131c"/><rect x="116" y="90" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="74" y="104" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="88" y="104" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="102" y="104" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="116" y="104" width="10" height="10" rx="2" fill="#bfe3ee"/><rect x="74" y="128" width="52" height="18" rx="9" fill="#d3131c"/></svg><b>Book a test</b><span>Home or lab visit</span></a>
+<button type="button" onclick="toggleProfile()" aria-controls="profileForm"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#f6a5b5"/><g transform="translate(11 9) scale(.66)"><circle cx="32" cy="22" r="13" fill="#fff" stroke="#0b2a5b" stroke-width="4"/><path d="M8 58C8 40 20 38 32 38S56 40 56 58Z" fill="#fff" stroke="#0b2a5b" stroke-width="4" stroke-linejoin="round"/></g></svg><b>My profile</b><span>Edit your details</span></button>
+</nav>
+<form id="profileForm" class="wrap" style="display:none;">
+  <h2 class="full">My profile</h2>
+  <label class="full">Full name<input name="name" autocomplete="name"></label>
+  <label>Age<input name="age" inputmode="numeric"></label>
+  <label>Gender<select name="gender"><option></option><option>Male</option><option>Female</option><option>Other</option></select></label>
+  <label>Mobile<input name="phone" type="tel" autocomplete="tel"></label>
+  <label>WhatsApp<input name="whatsapp" type="tel"></label>
+  <label class="full">Email<input name="email" readonly></label>
+  <label class="full">Address<textarea name="address" autocomplete="street-address"></textarea></label>
+  <label>City<input name="city" autocomplete="address-level2"></label>
+  <label>Pincode<input name="pincode" inputmode="numeric" autocomplete="postal-code"></label>
+  <div class="full lines"><button class="btn" type="submit">Save profile</button><button class="btn ghost" type="button" onclick="changePassword()">Change password</button></div>
+  <div id="profileMsg" class="msg full" role="status"></div>
+</form>
+<section class="pad" id="bookings"><div class="wrap"><h2>Your reports and bookings</h2><div id="bookingArea" aria-live="polite"><p class="empty">Loading bookings...</p></div></div></section>
+</main>
+<footer><svg class="border" aria-hidden="true"><defs><pattern id="petal" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M0 44Q0 8 22 4Q44 8 44 44Z" fill="#ffc83d"/><path d="M10 44Q10 20 22 16Q34 20 34 44Z" fill="#d3131c"/><circle cx="22" cy="36" r="5" fill="#fff"/><circle cx="0" cy="8" r="4" fill="#fff"/><circle cx="44" cy="8" r="4" fill="#fff"/></pattern></defs><rect width="100%" height="44" fill="url(#petal)"/></svg><div class="wrap"><div class="cols"><div><div class="brand">KhunTest Labs</div><p>Allalpatti, Laheriasarai, Darbhanga, Bihar</p><a href="tel:+919234277007">+91 92342 77007</a><a href="mailto:khuntestlabs@gmail.com">khuntestlabs@gmail.com</a></div>
+<div><h3>Book</h3><a href="tests.html">All tests</a><a href="packages.html">Packages</a><a href="home-collection.html">Home collection</a><a href="booking.html">Book online</a></div>
+<div><h3>Test guides</h3><a href="tests/cbc-test/">CBC</a><a href="tests/liver-function-test/">Liver function</a><a href="tests/kidney-function-test/">Kidney function</a><a href="tests/thyroid-profile/">Thyroid profile</a></div>
+<div><h3>KhunTest</h3><a href="about.html">About</a><a href="contact.html">Contact</a><a href="patient-dashboard.html">My reports</a><a href="admin-login.html">Admin login</a></div></div>
+<p class="copy">© 2026 KHUNTEST LABS. Powered by KureKaya Health Care Private Limited. Tech by Himanshu Sahni, +91 9142579601</p></div></footer>
+<a class="wa" href="https://wa.me/919234277007?text=Hello%20KHUNTEST%20LABS%2C%20I%20want%20to%20book%20a%20test" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224-99.6 224-222 0-59.3-25.2-115-67-157.1zM223.9 438.4c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.3-186.6 184.3zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg></a>
   <script type="module">
     import { createCustomerBillForBooking, getMyOnlineBookings, getPatientBookings, savePatientProfile } from "./firebase-service.js";
     import { clearPatientSession, getCurrentPatient, logoutPatient, requestPatientPasswordReset, requirePatientAuth } from "./js/patient-auth.js";
@@ -265,6 +87,7 @@
     window.toggleProfile = function() {
       const form = document.getElementById("profileForm");
       form.style.display = form.style.display === "none" ? "grid" : "none";
+      if (form.style.display === "grid") form.scrollIntoView({ block: "start" });
     };
 
     window.changePassword = async function() {
@@ -317,7 +140,7 @@
     }
 
     function billButtonHtml(source, id) {
-      return `<button class="btn" onclick="openPatientBill('${source}','${safe(id)}')">Print Bill</button>`;
+      return `<button class="btn ghost" type="button" onclick="openPatientBill('${source}','${safe(id)}')">Print bill</button>`;
     }
 
     function patientReportUrl(booking = {}) {
@@ -377,7 +200,7 @@
         if (!user) return;
       } catch (err) {
         document.getElementById("patientEmail").innerText = "We could not load your account information.";
-        document.getElementById("bookingArea").innerHTML = "<div class='empty'>We could not load your account information.<br><button class='btn' type='button' onclick='location.reload()'>Retry</button> <button class='btn btn-red' type='button' onclick='logout()'>Log out and sign in again</button></div>";
+        document.getElementById("bookingArea").innerHTML = "<div class='empty'>We could not load your account information.<br><button class='btn ghost' type='button' onclick='location.reload()'>Retry</button> <button class='btn btn-red' type='button' onclick='logout()'>Log out and sign in again</button></div>";
         return;
       }
 
@@ -385,7 +208,7 @@
       document.getElementById("welcomeName").innerText = "Hello, " + firstName;
 
       document.getElementById("patientEmail").innerText =
-        "Your reports and bookings are available below.";
+        "Welcome back";
       fillProfileForm(user);
 
       try {
@@ -397,12 +220,12 @@
         onlineRows = onlineBookingsResult.status === "fulfilled" ? onlineBookingsResult.value : [];
         const reportFlags = patientBookings.map(reportReadyFromBooking);
 
-        document.getElementById("totalBookings").innerText = `${patientBookings.length + onlineRows.length} bookings`;
-        document.getElementById("totalReports").innerText = `${reportFlags.filter(Boolean).length} ready reports`;
+        document.getElementById("totalBookings").innerText = `${patientBookings.length + onlineRows.length} in all`;
+        document.getElementById("totalReports").innerText = `${reportFlags.filter(Boolean).length} ready`;
 
         if (!patientBookings.length && !onlineRows.length) {
           const area = document.getElementById("bookingArea");
-          area.innerHTML = "<div class='empty'>No booking found for this account.</div>";
+          area.innerHTML = "<div class='empty'><svg viewBox='0 0 200 200' aria-hidden='true'><use href='#artTube'/></svg><p>No booking found for this account.</p><a class='btn' href='booking.html'>Book a test</a></div>";
           return;
         }
 
@@ -410,7 +233,7 @@
       } catch (err) {
         console.error(err);
         document.getElementById("bookingArea").innerHTML =
-          "<div class='empty'>We could not load your account information.<br><button class='btn' type='button' onclick='location.reload()'>Retry</button> <button class='btn btn-red' type='button' onclick='logout()'>Log out and sign in again</button></div>";
+          "<div class='empty'>We could not load your account information.<br><button class='btn ghost' type='button' onclick='location.reload()'>Retry</button> <button class='btn btn-red' type='button' onclick='logout()'>Log out and sign in again</button></div>";
         document.getElementById("totalBookings").innerText = "Unable to load";
         document.getElementById("totalReports").innerText = "Unable to load";
       }
@@ -419,54 +242,47 @@
     function renderBookings(patientBookings, reportFlags) {
         window.patientBookingRows = patientBookings;
         const area = document.getElementById("bookingArea");
-        const onlineHtml = onlineRows.map((b) => `
-          <tr>
-            <td>${safe(b.bookingId || b.id || "-")}</td>
-            <td>${safe(normalizePatientName(b.patientName || currentProfile.name || "-"))}</td>
-            <td>${safe((b.tests || b.selectedTests || []).map(t => t.name || t.testName).join(", "))}</td>
-            <td>₹${Number(b.totalAmount || 0).toFixed(2)}</td>
-            <td>${safe(b.bookingStatus || b.status || "New")}<br><small>Payment: ${safe(b.paymentStatus || "Pending")}</small></td>
-            <td><button class="btn" onclick="editOnlineBooking('${safe(b.id || b.bookingId)}')">Edit</button> ${billButtonHtml("online", b.id || b.bookingId)}</td>
-          </tr>
-        `).join("");
-        area.innerHTML = `
-          <table>
-            <thead>
-              <tr>
-                <th>Bill No</th>
-                <th>Patient</th>
-                <th>Tests</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Report</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${patientBookings.map((b, index) => {
-                const bill = b.bill_no || b.billNo || b.reportBillNo || "";
-                const selectedTests = Array.isArray(b.selectedTests) && b.selectedTests.length ? b.selectedTests : (Array.isArray(b.tests) ? b.tests : []);
-                const tests = selectedTests.length
-                  ? selectedTests.map(t => t.name || t.test_name || t.testName).filter(Boolean).join(", ")
-                  : (b.test || "-");
-                return `
-                <tr>
-                  <td>${safe(bill || "-")}</td>
-                  <td>${safe(normalizePatientName(b.patient_name || b.patientName || currentProfile.name || "-"))}</td>
-                  <td>${safe(tests)}</td>
-                  <td>₹${Number(b.totalAmount || b.gross_total || b.grossTotal || b.price || 0).toFixed(2)}</td>
-                  <td>${safe(b.status || "Pending")}</td>
-                  <td>
-                    ${reportFlags[index]
-                      ? `<a class="btn" href="${safe(patientReportUrl(b))}">View Report</a>`
-                      : "Not released"}
-                    ${billButtonHtml("booking", b.id || bill)}
-                  </td>
-                </tr>
-              `}).join("")}
-              ${onlineHtml}
-            </tbody>
-          </table>
-        `;
+        const card = ({ ready, bill, name, tests, amount, status, payment, actions }) => `
+          <li class="${ready ? "is-ready" : ""}">
+            <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#${ready ? "artReady" : "artTube"}"/></svg>
+            <div class="what">
+              <h3>${safe(tests || "-")}</h3>
+              <p>${safe(name)}<br>Bill ${safe(bill || "-")}</p>
+              <p class="state"><b>${safe(status)}</b>${payment ? `<span>Payment: ${safe(payment)}</span>` : ""}</p>
+            </div>
+            <strong class="price">₹${Number(amount || 0).toLocaleString("en-IN", { minimumFractionDigits: Number(amount || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 })}</strong>
+            <div class="acts">${actions}</div>
+          </li>`;
+
+        const labCards = patientBookings.map((b, index) => {
+          const bill = b.bill_no || b.billNo || b.reportBillNo || "";
+          const selectedTests = Array.isArray(b.selectedTests) && b.selectedTests.length ? b.selectedTests : (Array.isArray(b.tests) ? b.tests : []);
+          return card({
+            ready: reportFlags[index],
+            bill,
+            name: normalizePatientName(b.patient_name || b.patientName || currentProfile.name || "-"),
+            tests: selectedTests.length
+              ? selectedTests.map(t => t.name || t.test_name || t.testName).filter(Boolean).join(", ")
+              : (b.test || "-"),
+            amount: b.totalAmount || b.gross_total || b.grossTotal || b.price,
+            status: b.status || "Pending",
+            actions: (reportFlags[index]
+              ? `<a class="btn" href="${safe(patientReportUrl(b))}">View report</a>`
+              : `<span class="wait">Report not released yet</span>`) + billButtonHtml("booking", b.id || bill)
+          });
+        });
+
+        const onlineCards = onlineRows.map((b) => card({
+          bill: b.bookingId || b.id,
+          name: normalizePatientName(b.patientName || currentProfile.name || "-"),
+          tests: (b.tests || b.selectedTests || []).map(t => t.name || t.testName).join(", "),
+          amount: b.totalAmount,
+          status: b.bookingStatus || b.status || "New",
+          payment: b.paymentStatus || "Pending",
+          actions: `<button class="btn ghost" type="button" onclick="editOnlineBooking('${safe(b.id || b.bookingId)}')">Edit</button>${billButtonHtml("online", b.id || b.bookingId)}`
+        }));
+
+        area.innerHTML = `<ul class="slips">${labCards.concat(onlineCards).join("")}</ul>`;
     }
 
     document.addEventListener("DOMContentLoaded", loadPatientDashboard);
